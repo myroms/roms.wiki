@@ -1,4 +1,4 @@
-## master
+## main
 
 This branch includes the tagged versions and the latest stable release of **ROMS**. It contains the entire history of **ROMS** development and evolution.
 
@@ -7,7 +7,7 @@ This branch includes the tagged versions and the latest stable release of **ROMS
  ```
  git clone https://github.com/myroms/roms.git
  git tag
- git checkout feature/master
+ git checkout feature/main
 
 or
 
@@ -15,13 +15,13 @@ or
 
 or
 
- build_roms.sh -j 10 -b feature/master
- cbuild_roms.sh -j 10 -b feature/master
+ build_roms.sh -j 10 -b feature/main
+ cbuild_roms.sh -j 10 -b feature/main
  ```
 
 ## develop
 
-This is the main developing branch (default) of **ROMS**. It contains the latest stable version of **ROMS** development and is updated via the **feature branches**. It serves as an integration branch for new features or bug fixes.  Notice that the **feature branches** use **develop** as the parent branch. Once we are satisfied, it is tagged and merged to the **master** branch.
+This is the main developing branch (default) of **ROMS**. It contains the latest stable version of **ROMS** development and is updated via the **feature branches**. It serves as an integration branch for new features or bug fixes.  Notice that the **feature branches** use **develop** as the parent branch. Once we are satisfied, it is tagged and merged to the **main** branch.
 
  ```
  git clone https://github.com/myroms/roms.git
