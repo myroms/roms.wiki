@@ -1,5 +1,3 @@
-# Useful Unix GIT Commands
-
 | Command   |  Description |
 | --------- | ------------ |
 | **git add** [_FileName_] | Add a file to the repository staging area |
