@@ -54,7 +54,7 @@ Options:
 
                   build_roms.sh -j 10 -noclean
 ```
-Check [ROMS repository](https://github.com/myroms/roms) for available branches other than **master** and **develop**. Notice that the **feature** branches are under development and targeted to advanced users, superusers, and beta testers. Regular and novice users must use the default **develop** branch. Alternatively, after downloading the code type:
+Check [ROMS repository](https://github.com/myroms/roms) for available branches other than **main** and **develop**. Notice that the **feature** branches are under development and targeted to advanced users, superusers, and beta testers. Regular and novice users must use the default **develop** branch. Alternatively, after downloading the code type:
 
 ```
 git branch -a
