@@ -6,11 +6,13 @@ This branch includes the tagged versions and the latest stable release of **ROMS
 
  ```
  git clone https://github.com/myroms/roms.git
- git tag
+ cd roms
  git checkout feature/main
 
 or
 
+  cd roms
+  git tag
   git checkout roms-4.1
 
 or
@@ -25,6 +27,7 @@ This is the main developing branch (default) of **ROMS**. It contains the latest
 
  ```
  git clone https://github.com/myroms/roms.git
+ cd roms
 
 or
 
@@ -59,6 +62,7 @@ Currently, the **FB AB3-AM4** only works for the nonlinear kernel. Although the 
 
  ```
  git clone https://github.com/myroms/roms.git
+ cd roms
  git checkout feature/kernel
 
 or
@@ -160,6 +164,7 @@ The data input data management is still missing but can easily be added in **get
 
  ```
  git clone https://github.com/myroms/roms.git
+ cd roms
  git checkout feature/seaice
 
 or
@@ -203,6 +208,7 @@ This branch includes the **Vortex Force** formulation of Uchiyama _et al._ (2010
 
  ```
  git clone https://github.com/myroms/roms.git
+ cd roms
  git checkout feature/wec
 
 or
