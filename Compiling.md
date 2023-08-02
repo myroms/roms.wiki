@@ -1,4 +1,4 @@
-## Compiling ROMS
+## Configuring GIT
 
 Before downloading, ensure that your **`~/.gitconfig`** has the appropriate **`git-lfs`** configuration for correctly downloading some test input and observation NetCDF files. Otherwise, the **Test Cases** requiring input NetCDF files will fail. The **Git LFS** is a command line extension and specification for managing large files with **Git**. A sample of the configuration file looks like this:
 ```
@@ -19,7 +19,9 @@ Before downloading, ensure that your **`~/.gitconfig`** has the appropriate **`g
 
 Alternatively, you may execute **`git lfs pull`** at your location of this repository to download a viable version of the **Git LFS** files from the remote repository in **GitHub**. Also, to add the **LFS** filter to your existing **`~/.gitconfig`** automatically, you could use **`git lfs install`** from anywhere in your computer directories.
 
-As shown in the table above, there is a sub-directory for each **`Test Case`** containing the **GNU** and **CMake** build scripts, an application header file (**`*.h`**), a standard input script (**`roms_*.in`**), and a **`Data`** sub-directory for input files, if applicable. We highly recommend that users define the **`ROMS_ROOT_DIR`** variable in their computer shell logging environment, specifying where the User cloned/downloaded the **ROMS** source code:
+## Compiling ROMS
+
+We highly recommend that users define the **`ROMS_ROOT_DIR`** variable in their computer shell logging environment, specifying where the User cloned/downloaded the **ROMS** source code:
 ```
 setenv ROMS_ROOT_DIR  MyDownlodLocationDirectory
 ```
