@@ -51,7 +51,7 @@ This branch includes significant updates to **ROMS** numerical kernels:
          END MODULE step2d_mod
    #endif
  ```
-The new routine **step2d_FB.h** is more efficient, accurate, and compact. No predictor and corrector blocks exist in **main2d** or **main3d**. In 3D configurations (**SOLVE3D**), it suppresses the computation of momentum advection, Coriolis, and lateral viscosity terms because these terms are already included in the baroclinic-to-barotropic forcing arrays **rufrc** and **rvfrc**. It does not mean we are entirely omitting them, but it is a choice between recomputing them at every barotropic step or keeping them frozen during the fast-time stepping. However, in some coarse grid applications with larger baroclinic timestep (say, **DT** around **20** minutes or larger), adding the Coriolis term in the barotropic equations is useful since **f*DT** is no longer small. In such a case, we recommend activating **`STEP2D_CORIOLIS`**.
+The new routine **step2d_FB.h** is more efficient, accurate, and compact. No **predictor** and **corrector** blocks exist in **main2d** or **main3d**. In 3D configurations (**SOLVE3D**), it suppresses the computation of momentum advection, Coriolis, and lateral viscosity terms because these terms are already included in the baroclinic-to-barotropic forcing arrays **rufrc** and **rvfrc**. It does not mean we are entirely omitting them, but it is a choice between recomputing them at every barotropic step or keeping them frozen during the fast-time stepping. However, in some coarse grid applications with larger baroclinic timestep (say, **DT** around **20** minutes or larger), adding the Coriolis term in the barotropic equations is useful since **f*DT** is no longer small. In such a case, we recommend activating **`STEP2D_CORIOLIS`**.
 
 Currently, the **FB AB3-AM4** only works for the nonlinear kernel. Although the **TLM**, **RPM**, and **ADM** versions are coded, we must determine the correct cycling logic for updating the time-stepping indices in the adjoint model.
 
@@ -69,6 +69,13 @@ or
 **2.** Implemented the adaptive, Courant-number-dependent implicit scheme for vertical advection (Shchepetkin, 2015). The vertical velocity is split into explicit (**W**) and implicit (**Wi**) parts that adjust automatically to the local flow conditions based on the Courant number for stability, allowing a larger timestep (**DT**). It is activated with the **`OMEGA_IMPLICIT`** option. We are still working on the **TLM**, **RPM**, and **ADM**  versions of **omega.F**.
 
 Thus, we **cannot** yet run variational data assimilation (**4D-Var**) with the new kernels. It is only possible in the multiple executables **split 4D-Var** to run the nonlinear trajectory used to linearize the **TLM** and **ADM** kernels.
+
+**Associated Options:**
+
+| Option              | Description        |
+|---------------------|--------------------|
+| **STEP2D_FB_AB3_AM4**  | FB AB3-AM4 2D kernel time-stepping algorithm |
+| **STEP2D_CORIOLIS**    | To include Coriolis term for **DT > 20** minutes |
 
 **References:**
 
@@ -160,6 +167,25 @@ or
  build_roms.sh -j 10 -b feature/seaice
  cbuild_roms.sh -j 10 -b feature/seaice
  ```
+**Associated Options:**
+
+| Option              | Description        |
+|---------------------|--------------------|
+| **ICE_MODEL**          | To activate ROMS native sea-ice model |
+| **ICE_THERMO**         | If thermodynamic component |
+| **ICE_MK**             | If Mellor-Kantha thermodynamics (only choice) |
+| **ICE_ALB_EC92**       | If albedo computation from Ebert and Curry |
+| **ICE_MOMENTUM**       | If momentum component |
+| **ICE_MOM_BULK**       | If alternate ice-water stress computation |
+| **ICE_EVP**            | If elastic-viscous-plastic rheology |
+| **ICE_ADVECT**         | If advection of ice tracers |
+| **ICE_SMOLAR**         | If MPDATA advection scheme |
+| **ICE_UPWIND**         | If upwind advection scheme |
+| **ICE_BULK_FLUXES**    | If ice part of bulk flux computation |
+| **ICE_CONVSNOW**       | If the conversion of flooded snow to ice |
+| **ICE_STRENGTH_QUAD**  | If quadratic ice strength, a function of thickness |
+| **NO_SCORRECTION_ICE** | If no salinity correction under the ice |
+| **OUTFLOW_MASK**       | If Hibler-style outflow cells |
 
 **References:**
 
@@ -168,9 +194,10 @@ Durski, S.M., and A.L. Kurapov, 2019: A high-resolution coupled ice-ocean model 
 Durski, S.M., and A.L. Kurapov, 2020: A high-resolution coupled ice-ocean model of winter circulation on the Bering Sea Shelf. Part II: Polynyas and the shelf salinity distribution, _Ocean Modelling_, 156, 101696, **doi:**/10.1016/j.ocemod.2020.101696.
 
 Mellor, G.L. and L. Kantha, 1989: An Ice-Ocean Coupled Model, _J. Geophys. Res._, **94**, 10937-10954. 
+
 ## feature/wec
 
-This branch includes the **Vortex Force** formulation of Uchiyama _et al._ (2010) that has been added to the ROMS nonlinear kernel, and it is based on **COAWST** implementation and improvements (Kumar _et al._, 2012). It can be used in shallow coastal applications to allow the effect of waves on current and vice versa. It is activated with the option **`WEC_VF`** and requires wave-forcing data via an input NetCDF file or coupling to a wave model.
+This branch includes the **Vortex Force** formulation of Uchiyama _et al._ (2010) that has been added to the ROMS nonlinear kernel, and it is based on **COAWST** implementation and improvements (Kumar _et al._, 2012). It can be used in nearshore or shallow coastal applications to allow the effect of waves on current and vice versa. It is activated with the option **`WEC_VF`** and requires wave-forcing data via an input NetCDF file or coupling to a wave model.
 
 **How to use/download this branch:**
 
@@ -183,6 +210,25 @@ or
  build_roms.sh -j 10 -b feature/wec
  cbuild_roms.sh -j 10 -b feature/wec
  ```
+**Associated Options:**
+
+| Option              | Description        |
+|---------------------|--------------------|
+| **BOTTOM_STREAMING**    | To activate wave-enhanced bottom streaming |
+| **ROLLER_SVENDSEN**     | To activate wave roller based on Svendsen |
+| **ROLLER_MONO**         | To activate wave roller for monochromatic waves |
+| **ROLLER_RENIERS**      | To activate wave roller based on Reniers |
+| **SURFACE_STREAMING**   | To activate wave-enhanced surface streaming |
+| **WAVE_MIXING**         | To activate enhanced vertical viscosity mixing from waves |
+| **WDISS_CHURTHOR**      | To activate wave dissipation from Church/Thorton |
+| **WDISS_GAMMA**         | To activate wave dissipation when using InWave model |
+| **WDISS_ROELVINK**      | To activate wave dissipation Roelvink when using InWave model |
+| **WDISS_THORGUZA**      | To activate wave dissipation from Thorton/Guza |
+| **WDISS_WAVEMOD**       | To activate wave dissipation from a wave model |
+| **WEC**                 | Internal ROMS algorithm |
+| **WEC_VF**              | To activate wave-current stresses from Uchiyama _et al._ (2020) |
+| **WET_DRY**             | To activate wetting and drying |     
+
 **References:**
 
 Kumar, N., G. Voulgaris, J.C. Warner, J.C., and M., Olabarrieta, 2012: Implementation of a vortex force formalism in the coupled ocean-atmosphere-wave-sediment transport (COAWST) modeling system for inner-shelf and surf-zone applications, _Ocean Modeling_, **47**, 65-95, **doi**:10.1016/j.ocemod.2012.01.003
