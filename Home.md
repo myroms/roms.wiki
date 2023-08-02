@@ -30,7 +30,7 @@ The idealized and realistic **ROMS** Test Cases and the Matlab processing softwa
 git clone https://github.com/myroms/roms_test.git
 git clone https://github.com/myroms/roms_matlab.git
 ```
-We highly recommend that Users clone all the **ROMS** repositories from the same root directory in their computer and define the **`ROMS_ROOT_DIR`** variable in their computer shell logging environment, specifying where the UUsercloned/downloaded the **ROMS** source code, Test Cases, and Matlab processing software:
+We highly recommend that Users clone all the **ROMS** repositories from the same root directory in their computer and define the **`ROMS_ROOT_DIR`** variable in their computer shell logging environment, specifying where the User cloned/downloaded the **ROMS** source code, Test Cases, and Matlab processing software:
 ```
 setenv ROMS_ROOT_DIR  MyDownlodLocationDirectory
 ```
