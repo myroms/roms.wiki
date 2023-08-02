@@ -8,7 +8,7 @@
 | **git branch -m** <_OldName_> <_NewName_> | Rename a local branch |
 | **git checkout -b** <_BranchName_> | Create a new local branch and switch to it |
 | **git checkout** <_BranchName_> | Switch to an existing local or remote branch |
-| **git clone** _RepositoryURL_ | Clone a public repository |
+| **git clone** <_RepositoryURL_> | Clone a public repository |
 | **git commit -am** "<_Message_>" | Commit changes to all files |
 | **git commit -am** "<_Message_>" **-m** "<_MessageURL_>" | Commit changes to all files with two message lines |
 | **git commit --amend -m** "<_NewMessage_>" | Amend previous commit message |
@@ -27,3 +27,27 @@
 | **git revert** <_CommitID_> | Revert commit changes |
 | **git status** | Check/display changes to the repository or particular branch |
 | **git tag** | List all tags |
+
+**Complicated Commands:**
+
+- If a branch is renamed in a repository on GitHub, the local clone on a computer needs to updated:
+
+```
+git branch -m OldName NewName
+git fetch origin
+git branch -u origin/NewName NewName
+git remote set-head origin -a
+```
+- How to merge changes in the feature/name1 branch into the feature/name2 branch:
+
+```
+git checkout feature/name1
+git pull
+
+git checkout feature/name2
+git pull
+git merge --no-ff --no-commit feature/name1
+git commit -am "Merging feature/name1 into feature/name2" -m "MessageURL"
+git difftool -d feature/name1 feature/name2
+git push -u origin feature/name2
+```
