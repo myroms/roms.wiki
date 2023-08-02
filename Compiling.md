@@ -1,10 +1,10 @@
 ## Configuring GIT
 
-Before downloading, ensure that your **`~/.gitconfig`** has the appropriate **`git-lfs`** configuration for correctly downloading some test input and observation NetCDF files. Otherwise, the **Test Cases** requiring input NetCDF files will fail. The **Git LFS** is a command line extension and specification for managing large files with **Git**. A sample of the configuration file looks like this:
+Before downloading any of **ROMS** repositories, ensure that your **`~/.gitconfig`** has the appropriate **`git-lfs`** configuration for correctly downloading some [roms_test](https://github.com/myroms/roms_test) input and observation NetCDF files. Otherwise, the **Test Cases** requiring input NetCDF files will fail. The **Git LFS** is a command line extension and specification for managing large files with **Git**. A sample of the configuration file looks like this:
 ```
    more ~/.gitconf
 
-   [user]
+   [User]
         name = GivenName MiddleName FamilyName
         email = your@email
    [credential]
@@ -17,7 +17,7 @@ Before downloading, ensure that your **`~/.gitconfig`** has the appropriate **`g
         required = true
 ```
 
-Alternatively, you may execute **`git lfs pull`** at your location of this repository to download a viable version of the **Git LFS** files from the remote repository in **GitHub**. Also, to add the **LFS** filter to your existing **`~/.gitconfig`** automatically, you could use **`git lfs install`** from anywhere in your computer directories.
+Alternatively, you may execute **`git lfs pull`** at your location of this repository to download a viable version of the **Git LFS** files from the remote repository in **GitHub**. Also, to automatically add the **LFS** filter to your existing **`~/.gitconfig`**, you could use **`git lfs install`** from anywhere in your computer directories.
 
 ## Compiling ROMS
 
@@ -25,9 +25,9 @@ We highly recommend that users define the **`ROMS_ROOT_DIR`** variable in their 
 ```
 setenv ROMS_ROOT_DIR  MyDownlodLocationDirectory
 ```
-The **build** scripts will use this environmental variable when compiling any of the **ROMS Test Cases** without the need to customize the location of the **ROMS** source code.
+The GNU make and CMake **build scripts** will use this environmental variable when compiling [roms](https://github.com/myroms/roms) or any of the [Test Cases](https://github.com/myroms/roms_test) without the need to customize the location of the **ROMS** source code.
 
-Users need to study the **build** scripts to learn how to customize them. Notice that there are a few options for their execution:
+Users must study the **build scripts** to learn how to customize them. Notice that there are a few options for their execution:
 
 ```
 Usage:
@@ -54,12 +54,12 @@ Options:
 
                   build_roms.sh -j 10 -noclean
 ```
-Check https://github.com/myroms/roms for available branches other than **master** and **develop**. Notice that the **feature** branches are under development and targeted to advanced users, superusers, and beta testers. Regular and novice users must use the default **develop** branch. Alternatively, type:
+Check [ROMS repository](https://github.com/myroms/roms) for available branches other than **master** and **develop**. Notice that the **feature** branches are under development and targeted to advanced users, superusers, and beta testers. Regular and novice users must use the default **develop** branch. Alternatively, type:
 
 ```
 git branch -a
 ```
-If using the **-b** option, the **build** script will clone the **ROMS** source code from **GitHub** into your project sub-directory **`src`**, for example:
+If using the **-b** option, the **build script** will clone the **ROMS** source code from **GitHub** into your project sub-directory **`src`**, for example:
 ```
 git clone https://www.github.com/myroms/roms.git src
 git checkout feature/kernel
