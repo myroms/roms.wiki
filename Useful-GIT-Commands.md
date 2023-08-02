@@ -38,7 +38,7 @@ git fetch origin
 git branch -u origin/NewName NewName
 git remote set-head origin -a
 ```
-- How to merge changes in the feature/name1 branch into the feature/name2 branch:
+- How to merge changes in the **feature/name1** branch into the **feature/name2** branch:
 
 ```
 git checkout feature/name1
