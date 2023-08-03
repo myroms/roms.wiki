@@ -21,7 +21,7 @@ Alternatively, you may execute **`git lfs pull`** at your location of this repos
 
 ## Compiling ROMS
 
-We highly recommend that users define the **`ROMS_ROOT_DIR`** variable in their computer shell logging environment, specifying where the User cloned/downloaded the **ROMS** source code:
+We highly recommend that users define the **`ROMS_ROOT_DIR`** variable in their computer shell logging environment, specifying where the User cloned/downloaded the **ROMS** source code. That is, use the value of **pwd** from the computer directory where you executed **`git clone https://github.com/myroms/roms.git`**:
 ```
 setenv ROMS_ROOT_DIR  MyDownlodLocationDirectory
 ```
