@@ -23,7 +23,7 @@ or
 
 ## develop
 
-This is the main developing branch (default) of **ROMS**. It contains the latest stable version of **ROMS** development and is updated via the **feature branches**. It serves as an integration branch for new features or bug fixes.  Notice that the **feature branches** use **develop** as the parent branch. Once we are satisfied, it is tagged and merged to the **main** branch.
+This is the main developing branch (default) of **ROMS**. It contains the latest stable version of **ROMS** development and is updated via the **feature branches**. It serves as an integration branch for new features or bug fixes. Notice that the **feature branches** use **develop** as the parent branch. Once satisfied, it is tagged and merged to the **main** branch.
 
  ```
  git clone https://github.com/myroms/roms.git
@@ -70,9 +70,9 @@ or
  build_roms.sh -j 10 -b feature/kernel
  cbuild_roms.sh -j 10 -b feature/kernel
  ```
-**2.** Implemented the adaptive, Courant-number-dependent implicit scheme for vertical advection (Shchepetkin, 2015). The vertical velocity is split into explicit (**W**) and implicit (**Wi**) parts that adjust automatically to the local flow conditions based on the Courant number for stability, allowing a larger timestep (**DT**). It is activated with the **`OMEGA_IMPLICIT`** option. We are still working on the **TLM**, **RPM**, and **ADM**  versions of **omega.F**.
+**2.** Implemented the adaptive, Courant-number-dependent implicit scheme for vertical advection (Shchepetkin, 2015). The vertical velocity is split into explicit (**W**) and implicit (**Wi**) parts that adjust automatically to the local flow conditions based on the Courant number for stability, allowing a larger timestep (**DT**). The 3D momentum equations will contain two vertical advection terms: **explicit** vertical advection using **W** in **rhs3d.F**, which is subject to the specified CPP option (**`UV_C4Vadvection`** by default), and **implicit** advection term using **Wi** in **step3d_uv.F** that is activated with **`OMEGA_IMPLICIT`**. Therefore, the vertical advection of tracers will include the vertical advection terms using **W** and **Wi**. Both terms are added separately, as in the momentum equations.
 
-Thus, we **cannot** yet run variational data assimilation (**4D-Var**) with the new kernels. It is only possible in the multiple executables **split 4D-Var** to run the nonlinear trajectory used to linearize the **TLM** and **ADM** kernels.
+We are still working on the **TLM**, **RPM**, and **ADM**  versions of **omega.F**. Thus, we **cannot** yet run variational data assimilation (**4D-Var**) with the new kernels. It is only possible in the multiple executables **split 4D-Var** to run the nonlinear trajectory used to linearize the **TLM** and **ADM** kernels.
 
 **Associated Options:**
 
