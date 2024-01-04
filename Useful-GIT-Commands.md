@@ -16,6 +16,7 @@
 | **git diff** <_FileName_> | Show changes for a specific file between HEAD and working branch |
 | **git difftool -d** <_BranchName1_> <_BranchName2_> | Compare the difference between two branches with **`KDIFF3`** |
 | **git fetch** | Retrieve new work done by other people |
+| **git fetch origin --prune** | Remove tracking of any deleted remote branch in your local repository |
 | **git log** | View repository changes |
 | **git log --oneline** | Show the list of commits in one-line format |
 | **git log --summary** | View repository detailed changes |
