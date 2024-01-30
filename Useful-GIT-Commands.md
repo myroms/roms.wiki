@@ -20,7 +20,7 @@
 | **git log** | View repository changes |
 | **git log --oneline** | Show the list of commits in one-line format |
 | **git log --summary** | View repository detailed changes |
-| **git merge --no-ff --no-commit** <_BranchName_> | Merge a branch into the active branch |
+| **git merge --no-commit** <_BranchName_> | Merge a branch into the active branch |
 | **git pull** | Update local repository or branch to the newest origin commit |
 | **git push origin --delete** <_BranchName_> | Delete a remote branch |
 | **git push -u origin** <_BranchName_> | Push changes to the remote repository (and remember the branch) |
