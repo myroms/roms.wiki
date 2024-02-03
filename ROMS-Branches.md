@@ -176,9 +176,13 @@ or
 
 | Option              | Description        |
 |---------------------|--------------------|
+| **ALBEDO_CSIM**        | if CSIM albedo formulation |
+| **ALBEDO_CURVE**       | if seawater albedo from curve |
+| **ALBEDO_SZO**         | if zenith angle from Briegleb et al. (1986) |
 | **ICE_MODEL**          | To activate ROMS native sea-ice model |
 | **ICE_THERMO**         | If thermodynamic component |
 | **ICE_MK**             | If Mellor-Kantha thermodynamics (only choice) |
+| **ICE_ALBEDO**         | if surface albedo over water, snow, or ice |
 | **ICE_ALB_EC92**       | If albedo computation from Ebert and Curry |
 | **ICE_MOMENTUM**       | If momentum component |
 | **ICE_MOM_BULK**       | If alternate ice-water stress computation |
