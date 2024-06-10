@@ -26,6 +26,11 @@
 | **git push -u origin** <_BranchName_> | Push changes to the remote repository (and remember the branch) |
 | **git reset --hard HEAD~1** | Undo last commit |
 | **git revert** <_CommitID_> | Revert commit changes |
+| **git stash** | Store current branch uncommitted temporarily changes to work on another branch |
+| **git stash apply stash@{1}** |  Like **pop**, but do not remove the state **@{1}** from the stash list |
+| **git stash list** | List stashed modifications |
+| **git stash pop stash@{1}** | Remove stashed state **@{1}** from the stash list and apply it on top of the current branch |
+| **git stash show** | Inspect stashed modifications |
 | **git status** | Check/display changes to the repository or particular branch |
 | **git tag** | List all tags |
 
