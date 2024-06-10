@@ -1,7 +1,8 @@
 # Regional Ocean Modeling System (ROMS)
 
-![roms_fill4_github](https://github.com/myroms/roms/assets/23062912/79d27c4e-4761-4eb9-8f36-a3900009df04)
-![roms_src_600px](https://github.com/myroms/roms/assets/23062912/9614032b-055c-4faa-a453-99ca21eff11e)
+| ROMS | Check also https://www.myroms.org/wiki |  ROMS-JEDI   |
+:-----:|:--------------------------------------:|:-------------:
+| <img width="200" alt="image" src="https://github.com/myroms/roms/assets/23062912/79d27c4e-4761-4eb9-8f36-a3900009df04"> | <img width="400" alt="image" src="https://github.com/myroms/roms/assets/23062912/9614032b-055c-4faa-a453-99ca21eff11e"> | <img width="200" alt="image" src="https://github.com/myroms/roms/assets/23062912/ebfa5e67-773c-435a-a300-c9f40e524ae8"> |
 
 ## Introduction
 
