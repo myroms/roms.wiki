@@ -22,6 +22,7 @@
 | **git log --summary** | View repository detailed changes |
 | **git merge --no-commit** <_BranchName_> | Merge a branch into the active branch |
 | **git pull** | Update local repository or branch to the newest origin commit |
+| **git pull -p** | Remove/Prune any local tracking branch that no longer exists on the remote |
 | **git push origin --delete** <_BranchName_> | Delete a remote branch |
 | **git push -u origin** <_BranchName_> | Push changes to the remote repository (and remember the branch) |
 | **git reset --hard HEAD~1** | Undo last commit |
