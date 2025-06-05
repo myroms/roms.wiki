@@ -1,4 +1,4 @@
-# Introduction
+## Introduction
 
 Generally, writing is a more frequent and complicated operation than reading. There are four strategies for writing:
 
