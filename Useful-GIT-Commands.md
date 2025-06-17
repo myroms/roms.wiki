@@ -1,3 +1,7 @@
+<img width="691" alt="image" src="https://github.com/user-attachments/assets/b4700a5f-1139-4caf-87d6-aaf276edde34" />
+
+It is recommended for users to become proficient in using **Git**.  Here are some of the basic commands that one may use:
+
 | Command   |  Description |
 | --------- | ------------ |
 | **git add** <_FileName_> | Add a file to the repository staging area |
@@ -37,9 +41,9 @@
 
 **Complicated Commands:**
 
-- If a branch is renamed in a repository on GitHub, the local clone on a computer needs to updated:
+- If a branch is renamed in a repository on GitHub, the local clone on a computer needs to be updated:
 
-```
+``` d
 git branch -m OldName NewName
 git fetch origin
 git branch -u origin/NewName NewName
@@ -47,7 +51,7 @@ git remote set-head origin -a
 ```
 - How to merge changes in the **feature/name1** branch into the **feature/name2** branch:
 
-```
+``` d
 git checkout feature/name1
 git pull
 
