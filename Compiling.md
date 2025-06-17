@@ -1,7 +1,9 @@
+<img width="691" alt="image" src="https://github.com/user-attachments/assets/b4700a5f-1139-4caf-87d6-aaf276edde34" />
+
 ## Configuring GIT
 
-Before downloading any of **ROMS** repositories, ensure that your **`~/.gitconfig`** has the appropriate **`git-lfs`** configuration for correctly downloading some [roms_test](https://github.com/myroms/roms_test) input and observation NetCDF files. Otherwise, the **Test Cases** requiring input NetCDF files will fail. The **Git LFS** is a command line extension and specification for managing large files with **Git**. A sample of the configuration file looks like this:
-```
+Before downloading any of the **ROMS** repositories, ensure that your **`~/.gitconfig`** has the appropriate **`git-lfs`** configuration for correctly downloading some [roms_test](https://github.com/myroms/roms_test) input and observation NetCDF files. Otherwise, the **Test Cases** requiring input NetCDF files will fail. The **Git LFS** is a command-line extension and specification for managing large files with **Git**. A sample of the configuration file looks like this:
+``` d
    more ~/.gitconf
 
    [User]
@@ -21,7 +23,7 @@ Alternatively, you may execute **`git lfs pull`** at your location of this repos
 
 ## Compiling ROMS
 
-We highly recommend that users define the **`ROMS_ROOT_DIR`** variable in their computer shell logging environment, specifying where the User cloned/downloaded the **ROMS** source code. That is, use the value of **pwd** from the computer directory where you executed **`git clone https://github.com/myroms/roms.git`**:
+We highly recommend that users define the **`ROMS_ROOT_DIR`** variable in their computer shell logging environment, specifying the location where the User cloned or downloaded the **ROMS** source code. That is, use the value of **pwd** from the computer directory where you executed **`git clone https://github.com/myroms/roms.git`**:
 ```
 setenv ROMS_ROOT_DIR  MyDownlodLocationDirectory
 ```
@@ -29,7 +31,7 @@ The GNU make and CMake **build scripts** will use this environmental variable wh
 
 Users must study the **build scripts** to learn how to customize them. Notice that there are a few options for their execution:
 
-```
+``` d
 Usage:
 
    ./build_roms.sh [options]
@@ -54,13 +56,13 @@ Options:
 
                   build_roms.sh -j 10 -noclean
 ```
-Check [ROMS repository](https://github.com/myroms/roms) for available branches other than **main** and **develop**. Notice that the **feature** branches are under development and targeted to advanced users, superusers, and beta testers. Regular and novice users must use the default **develop** branch. Alternatively, after downloading the code type:
+Check [ROMS repository](https://github.com/myroms/roms) for available branches other than **main** and **develop**. Note that the **feature** branches are under development and are targeted at advanced users, superusers, and beta testers. Regular and novice users must use the default **develop** branch. Alternatively, after downloading the code, type:
 
-```
+``` d
 git branch -a
 ```
 If using the **-b** option, the **build script** will clone the **ROMS** source code from **GitHub** into your project sub-directory **`src`**, for example:
-```
+``` d
 git clone https://www.github.com/myroms/roms.git src
 cd src
 git checkout feature/kernel
