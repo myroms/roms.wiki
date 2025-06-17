@@ -1,13 +1,15 @@
+<img width="691" alt="image" src="https://github.com/user-attachments/assets/b4700a5f-1139-4caf-87d6-aaf276edde34" />
+
 ## main
 
-This branch includes the tagged versions and the latest stable release of **ROMS**. It contains the entire history of **ROMS** development and evolution.
+This branch includes the tagged versions and the latest release of **ROMS**. It contains the entire history of **ROMS** development and evolution. However, it doesn't include the latest stable version of **ROMS** and is not recommended for use.
 
 **How to use/download this branch:**
 
- ```
+ ``` d
  git clone https://github.com/myroms/roms.git
  cd roms
- git checkout feature/main
+ git checkout main
 
 or
 
@@ -17,15 +19,15 @@ or
 
 or
 
- build_roms.sh -j 10 -b feature/main
- cbuild_roms.sh -j 10 -b feature/main
+ build_roms.sh -j 10 -b main
+ cbuild_roms.sh -j 10 -b main
  ```
 
 ## develop
 
-This is the main developing branch (default) of **ROMS**. It contains the latest stable version of **ROMS** development and is updated via the **feature branches**. It serves as an integration branch for new features or bug fixes. Notice that the **feature branches** use **develop** as the parent branch. Once satisfied, it is tagged and merged to the **main** branch.
+This is the central developing branch (default) of **ROMS**. It contains the latest stable version of **ROMS** development and is updated via **feature branches**. It serves as an integration branch for new features or bug fixes. Notice that the **feature branches** use **develop** as the parent branch. Infrequently, it is tagged and merged to the **main** branch.
 
- ```
+ ``` d
  git clone https://github.com/myroms/roms.git
  cd roms
 
@@ -40,7 +42,7 @@ or
 This branch includes significant updates to **ROMS** numerical kernels:
 
  **1.**  The **ROMS** barotropic kernel (step2d) includes the Generalized Forward-Backward 3rd-order Adams-Bashforth /4th-order Adams-Moulton (**FB AB3-AM4**) time stepping algorithm (Shchepetkin and McWilliams, 2005; 2009).  Use the  **`STEP2D_FB_AB3_AM4`** option to activate this time-stepping algorithm. Notice that **step2d.F** module has the following logic:
- ```
+ ``` c
    #ifdef NONLINEAR
    # if defined STEP2D_FB_AB3_AM4
    #  include "step2d_FB.h"
@@ -60,7 +62,7 @@ Currently, the **FB AB3-AM4** only works for the nonlinear kernel. Although the 
 
 **How to use/download this branch:**
 
- ```
+ ``` d
  git clone https://github.com/myroms/roms.git
  cd roms
  git checkout feature/kernel
@@ -70,7 +72,7 @@ or
  build_roms.sh -j 10 -b feature/kernel
  cbuild_roms.sh -j 10 -b feature/kernel
  ```
-**2.** Implemented the adaptive, Courant-number-dependent implicit scheme for vertical advection (Shchepetkin, 2015). The vertical velocity is split into explicit (**W**) and implicit (**Wi**) parts that adjust automatically to the local flow conditions based on the Courant number for stability, allowing a larger timestep (**DT**). The 3D momentum equations will contain two vertical advection terms: **explicit** vertical advection using **W** in **rhs3d.F**, which is subject to the specified CPP option (**`UV_C4Vadvection`** by default), and **implicit** advection term using **Wi** in **step3d_uv.F** that is activated with **`OMEGA_IMPLICIT`**. Therefore, the vertical advection of tracers will include the vertical advection terms using **W** and **Wi**. Both terms are added separately, as in the momentum equations.
+**2.** Implemented the adaptive, Courant-number-dependent implicit scheme for vertical advection (Shchepetkin, 2015). The vertical velocity is split into explicit (**W**) and implicit (**Wi**) parts, which adjust automatically to the local flow conditions based on the Courant number for stability, allowing a larger time step (**DT**). The 3D momentum equations will contain two vertical advection terms: **explicit** vertical advection using **W** in **rhs3d.F**, which is subject to the specified CPP option (**`UV_C4Vadvection`** by default), and **implicit** advection term using **Wi** in **step3d_uv.F** that is activated with **`OMEGA_IMPLICIT`**. Therefore, the vertical advection of tracers will include the vertical advection terms using **W** and **Wi**. Both terms are added separately, as in the momentum equations.
 
 We are still working on the **TLM**, **RPM**, and **ADM**  versions of **omega.F**. Thus, we **cannot** yet run variational data assimilation (**4D-Var**) with the new kernels. It is only possible in the multiple executables **split 4D-Var** to run the nonlinear trajectory used to linearize the **TLM** and **ADM** kernels.
 
