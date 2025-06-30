@@ -242,13 +242,31 @@ The **`Vortex Force`** formulation of Uchiyama _et al._ (2010) has been added to
 | **WEC**                     | **ROMS** internal option, which is activated in **globaldefs.h** |
 | **WET_DRY**                 | If wetting and drying land/sea mask |
 
-This algorithm is tested using the Shoreface Test.  This idealized coastal domain has a north-south periodic channel with a linear sloping shore on its eastern boundary. It is forced with wave data from the SWAN Model, which is read from an input NetCDF file.  The figure below shows the free-surface solution at **j=5** and time record **8**.
+- This algorithm is tested using the Shoreface Test.  This idealized coastal domain has a north-south periodic channel with a linear sloping shore on its eastern boundary. It is forced with wave data from the SWAN Model, which is read from an input NetCDF file.  The figure below shows the free-surface solution at **j=5** and time record **8**.
 
-![shoreface](https://github.com/user-attachments/assets/60d532da-2db0-46d9-b8d3-132dbf2ec841)
+  <img width="600" alt="image" src="https://github.com/user-attachments/assets/60d532da-2db0-46d9-b8d3-132dbf2ec841">
 
-For more information and instructions, please check:
+  For more information and instructions, please check:
 
-https://github.com/myroms/roms_test/blob/main/shoreface/Readme.md
+  https://github.com/myroms/roms_test/blob/main/shoreface/Readme.md
+
+- In more realistic scenarios, the **WEC** algorithm is tested with an idealized coastal domain with north-south periodic lateral boundary conditions and a sloping beach on the western boundary representing the bathymetry XZ-slice at Duck, North Carolina, USA. Please check the ROMS tests repository for more information and instructions:
+
+  https://github.com/myroms/roms_test/edit/main/DuckNC/Readme.md
+
+  - The figures below show the 2D slices from the **history NetCDF** file at **j=4** and time record **10**. It is plotted using **plot_ducknc.m** Matlab script.
+ 
+  |   NLM model               |  WEC model               |
+  :--------------------------:|:-------------------------:
+  |<img width="400" alt="image" src="https://github.com/user-attachments/assets/f5ddeeeb-c20a-488e-b0c6-cf4ccad12d9d"> | <img width="400" alt="image"  src="https://github.com/user-attachments/assets/5fbec408-457d-44e3-9dbd-38ad67f0d6e9"> |
+  |<img width="400" alt="image" src="https://github.com/user-attachments/assets/7397d967-6607-453f-89cb-befc7b26e9b8"> | <img width="400" alt="image" src="https://github.com/user-attachments/assets/3b2f3d88-03da-46d1-9dd1-894b7fe5d89f"> |
+
+  - The figures below show the 2D slices from the **diagnostic NetCDF** file at **j=4** and time record **10**. It plots various right-hand-side terms from the **u**-momentum governing equation. They are also plotted using the **plot_ducknc.m** Matlab script.
+
+  |   u-momentum Diagnostics  | u-momentum Diagnostics   |
+  :--------------------------:|:-------------------------:
+  |<img width="400" alt="image" src="https://github.com/user-attachments/assets/5c02c495-f902-4f3a-a152-b171b5503ff5"> | <img width="400" alt="image" src="https://github.com/user-attachments/assets/7edcc8dd-3728-4db2-934c-1c4231802775"> |
+  |<img width="400" alt="image" src="https://github.com/user-attachments/assets/badfd967-961f-4b58-8804-016932734e63"> | <img width="400" alt="image" src="https://github.com/user-attachments/assets/7b10cd3f-816e-406c-af30-95780d1200c2"> |
 
 > [!NOTE]
 > This algorithm is not supported in the Tangent Linear (**TLM**), Representer (**RPM**), and Adjoint (**ADM**) kernels.  However, some terms are added to their time-stepping routines for future work, if the option is needed, but it is unlikely.
