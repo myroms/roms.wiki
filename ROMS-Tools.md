@@ -46,3 +46,26 @@ The figures bellow show the decimated solution for free surface and surface temp
 | <img width="400" alt="image" src="https://github.com/myroms/roms/assets/23062912/ba668916-2cbd-4eea-ac2b-43fd0e2ebd02"> | <img width="400" alt="image" src="https://github.com/myroms/roms/assets/23062912/ee37718f-9f1d-472e-a0d8-03d0c1985d23"> |
 
 ---
+
+## YAML Parser
+
+The **YAML** Parser (**ROMS/Utility/yaml_parser.F**) requires features of the **Fortran 2003** standard and some elements of the **Fortran 2008** standard, available in modern compilers. In the past, we have reports of Users having issues compiling with older versions of **gfortran** or incomplete implementation of the Object-Oriented Programming (**OOP**) principles from the 2003 standard. Therefore, a standalone program is added (**ROMS/Programs/yaml_parser_test.F**) to test the compilers.
+
+To compile and link, use the following:
+ ``` d
+ifort -o yaml_parser_test.x yaml_parser_test.F
+gfortran -o yaml_parser_test.x yaml_parser_test.F
+```
+Then, to execute, use:
+ ``` d
+ > yaml_parser_test.x
+
+  Enter YAML filename:  ../../ESM/coupling_esmf.yaml
+
+  Enter YAML filename:  ../../ESM/roms_cmeps.yaml
+
+  Enter YAML filename:  ../External/varinfo.yaml
+
+  Enter YAML filename:
+```
+ The **YAML** tree dictionary and extraction are written to standard output.
