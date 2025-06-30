@@ -2,7 +2,7 @@
 
 ROMS encompasses various submodel kernels that enhance the physical and discretized governing equations, integrate interdisciplinary processes, and enable coupling frameworks with other geophysical systems. Some of these kernels are described below.
 
-## Estuarine Carbon Biogeochemistry (ECB) Model
+## Estuarine Carbon Biogeochemistry Model
 
 The Estuarine Carbon Biogeochemical (**ECB**) model was developed by colleagues (Feng _et al._, 2015, and follow-ups) at the Virginia Institute of Marine Science (**VIMS**), William & Mary. It is currently [operational](https://www.vims.edu/research/products/cbefs/forecast-model-setup/) over the Chesapeake Bay estuary system and is referred to as [ChesROMS-ECB](https://ches.communitymodeling.org/chesroms-ecb).
 
@@ -179,34 +179,34 @@ https://github.com/myroms/roms_test/blob/main/lake_ice/Forward/Readme.md
 
 <u>**References**</u>:
 
-- Durski, S.M., and A.L. Kurapov, 2019: A high-resolution coupled ice-ocean model of winter circulation on the Bering sea shelf. Part I: Ice model refinements and skill assessments, _Ocean Modelling_, **133**, 145-161, **doi**:10.1016/j.ocemod.2018.11.004.
+- Durski, S.M., and A.L. Kurapov, 2019: A high-resolution coupled ice-ocean model of winter circulation on the Bering sea shelf. Part I: Ice model refinements and skill assessments, _Ocean Modelling_, **133**, 145-161, [**doi**: 10.1016/j.ocemod.2018.11.004](https://www.sciencedirect.com/science/article/abs/pii/S1463500318302191).
 
-- Durski, S.M., and A.L. Kurapov, 2020: A high-resolution coupled ice-ocean model of winter circulation on the Bering Sea Shelf. Part II: Polynyas and the shelf salinity distribution, _Ocean Modelling_, 156, 101696, **doi:**/10.1016/j.ocemod.2020.101696.
+- Durski, S.M., and A.L. Kurapov, 2020: A high-resolution coupled ice-ocean model of winter circulation on the Bering Sea Shelf. Part II: Polynyas and the shelf salinity distribution, _Ocean Modelling_, **156**, 101696, [**doi:** 10.1016/j.ocemod.2020.101696](https://www.sciencedirect.com/science/article/abs/pii/S1463500320301980).
 
-- Mellor, G.L. and L. Kantha, 1989: An Ice-Ocean Coupled Model, _J. Geophys. Res._, **94**, 10937-10954. 
+- Mellor, G.L. and L. Kantha, 1989: An Ice-Ocean Coupled Model, _J. Geophys. Res._, **94**, 10937-10954, [**doi:** 10.1029/JC094iC08p10937](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/JC094iC08p10937). 
 
 ---
 
-## Waves Effect on Currents (WEC)
+## Waves Effect on Currents
 
 The **`Vortex Force`** formulation of Uchiyama _et al._ (2010) has been added to the **ROMS** nonlinear kernel. It is based on **COAWST** implementation and improvements (Kumar _et al._, 2012) and activated with the option **`WEC_VF`**. It can be used in shallow coastal applications to allow the effect of waves on currents and vice versa.
 
 | CPP Option          | Description        |
 |---------------------|--------------------|
 | **BOTTOM_STREAMING**        | If wave current bottom streaming term |
-| **ROLLER_SVENDSEN**           | If wave energy roller based on Svendsen (1984) |
-| **ROLLER_MONO**                   | if wave energy roller from monochromatic waves |
-| **ROLLER_RENIERS**                | If wave energy roller based on Reniers (2004) |
+| **ROLLER_SVENDSEN**         | If wave energy roller based on Svendsen (1984) |
+| **ROLLER_MONO**             | if wave energy roller from monochromatic waves |
+| **ROLLER_RENIERS**          | If wave energy roller based on Reniers (2004) |
 | **SURFACE_STREAMERS**       | If wave current surface streaming term |
-| **WAVE_MIXING**                     | If enhanced vertical viscosity mixing from waves|
-| **WDISS_CHURTHOR**            | If wave dissipation from Church and Thornton (1993) |
-| **WDISS_GAMMA**                   | If wave dissipation when using the **InWave** model |
-| **WDISS_ROELVINK**               | If wave dissipation from Roelvink when using the **InWave** model |
-| **WDISS_THORGUZA**             | If wave dissipation from Thornton and Guza (1986) |
-| **WDISS_WAVEMOD**               | If wave dissipation is acquired from a coupled wave model |
-| **WEC_VF**                                | If wave-current vortex force from Uchiyma _et al._  (2010) |
-| **WEC**                                      |  **ROMS** internal option, which is activated in **globaldefs.h** |
-| **WET_DRY**                             | If wetting and drying land/sea mask |
+| **WAVE_MIXING**             | If enhanced vertical viscosity mixing from waves|
+| **WDISS_CHURTHOR**          | If wave dissipation from Church and Thornton (1993) |
+| **WDISS_GAMMA**             | If wave dissipation when using the **InWave** model |
+| **WDISS_ROELVINK**          | If wave dissipation from Roelvink when using the **InWave** model |
+| **WDISS_THORGUZA**          | If wave dissipation from Thornton and Guza (1986) |
+| **WDISS_WAVEMOD**           | If wave dissipation is acquired from a coupled wave model |
+| **WEC_VF**                  | If wave-current vortex force from Uchiyma _et al._  (2010) |
+| **WEC**                     | **ROMS** internal option, which is activated in **globaldefs.h** |
+| **WET_DRY**                 | If wetting and drying land/sea mask |
 
 This algorithm is tested using the Shoreface Test.  This idealized coastal domain has a north-south periodic channel with a linear sloping shore on its eastern boundary. It is forced with wave data from the SWAN Model, which is read from an input NetCDF file.  The figure below shows the free-surface solution at **j=5** and time record **8**.
 
@@ -221,6 +221,6 @@ https://github.com/myroms/roms_test/blob/main/shoreface/Readme.md
 
 <u>**References**</u>:
 
-- Kumar, N., G. Voulgaris, J.C. Warner, J.C., and M., Olabarrieta, 2012: Implementation of a vortex force formalism in the coupled ocean-atmosphere-wave-sediment transport (COAWST) modeling system for inner-shelf and surf-zone applications, _Ocean Modeling_, **47**, 65-95, **doi**:10.1016/j.ocemod.2012.01.003
+- Kumar, N., G. Voulgaris, J.C. Warner, J.C., and M., Olabarrieta, 2012: Implementation of a vortex force formalism in the coupled ocean-atmosphere-wave-sediment transport (COAWST) modeling system for inner-shelf and surf-zone applications, _Ocean Modeling_, **47**, 65-95, [**doi**: 10.1016/j.ocemod.2012.01.003](https://www.sciencedirect.com/science/article/abs/pii/S1463500312000042).
 
-- Uchiyama, Y., J.C. McWilliams, and A.F. Shchepetkin, 2010:  Wave current interaction in an oceanic circulation model with a vortex-force formalism: Applications to surf zone, _Ocean Modeling_, **34**, 16-35, **doi:** 10.1016/j.ocemod.2010.04.002.
+- Uchiyama, Y., J.C. McWilliams, and A.F. Shchepetkin, 2010:  Wave current interaction in an oceanic circulation model with a vortex-force formalism: Applications to surf zone, _Ocean Modeling_, **34**, 16-35, [**doi:** 10.1016/j.ocemod.2010.04.002](https://www.sciencedirect.com/science/article/abs/pii/S1463500310000594).
