@@ -30,10 +30,10 @@ In **ROMS 4D-Var**, the **IAU** is activated by the parameter **timeIAU** in **`
 
 <u>**References**</u>:
 
-- Bloom, S.C., L.L. Takacs, A.M. da Silva and D. Ledvina, 1996: Data assimilation using incremental analysis updates, _Mon. Wea. Rev._, **124**, 1256-1271, [*doi**: 10.1175/1520-0493(1996)124<1256:DAUIAU>2.0.CO;2](https://doi.org/10.1175/1520-0493(1996)124%3C1256:DAUIAU%3E2.0.CO;2).
-- Gauthier, P., and J.-N. Thépaut, 2001: Impact of the digital filter as a weak constraint in the preoperational 4DVAR assimilation system of Météo-France, _Mon. Wea. Rev._, **129**, 2089–2102, [**doi**: 10.1175/1520-0493(2001)129<2089:IOTDFA>2.0.CO;2](https://doi.org/10.1175/1520-0493(2001)129%3C2089:IOTDFA%3E2.0.CO;2).
+- Bloom, S.C., L.L. Takacs, A.M. da Silva and D. Ledvina, 1996: Data assimilation using incremental analysis updates, _Mon. Wea. Rev._, **124**, 1256-1271, [doi: 10.1175/1520-0493(1996)124<1256:DAUIAU>2.0.CO;2](https://journals.ametsoc.org/view/journals/mwre/124/6/1520-0493_1996_124_1256_dauiau_2_0_co_2.xml).
+- Gauthier, P., and J.-N. Thépaut, 2001: Impact of the digital filter as a weak constraint in the preoperational 4DVAR assimilation system of Météo-France, _Mon. Wea. Rev._, **129**, 2089–2102, [doi: 10.1175/1520-0493(2001)129<2089:IOTDFA>2.0.CO;2](https://journals.ametsoc.org/view/journals/mwre/129/8/1520-0493_2001_129_2089_iotdfa_2.0.co_2.xml).
 - Machenhaur, B., 1977: On the dynamics of gravity oscillations in a shallow water model with application to non-linear initialization, _Beit. Phys. Atmos._, **50**, 253-271.
-- Polavarparu, S., R. Shuzan, A.M. Clayton, D. Sankey and Y. Rochon, 2004: On the relationship between incremental analysis updating and incremental digital filtering, _Mon. Wea. Rev._, **132**, 2495-2502, [**doi**: 10.1175/1520-0493(2004)132<2495:OTRBIA>2.0.CO;2](https://doi.org/10.1175/1520-0493(2004)132%3C2495:OTRBIA%3E2.0.CO;2).
+- Polavarparu, S., R. Shuzan, A.M. Clayton, D. Sankey and Y. Rochon, 2004: On the relationship between incremental analysis updating and incremental digital filtering, _Mon. Wea. Rev._, **132**, 2495-2502, [**doi**: 10.1175/1520-0493(2004)132<2495:OTRBIA>2.0.CO;2](https://journals.ametsoc.org/view/journals/mwre/132/10/1520-0493_2004_132_2495_otrbia_2.0.co_2.xml).
 
 ---
 
@@ -123,13 +123,13 @@ Notice that the standard deviation structure for I/O management increased its in
 
 <u>**References**</u>:
 
-- Kara A., P. Rochford, and E. Hulburt, 2000: An optimal definition for ocean mixed layer depth, ''J. Geophys. Res.'', **105**, NoC7, pp 16, 803-16, 821.
+- Kara A., P. Rochford, and E. Hulburt, 2000: An optimal definition for ocean mixed layer depth, ''J. Geophys. Res.'', **105**, NoC7, pp 16, 803-16, 821, [doi: 10.1029/2000JC900072](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2000JC900072).
 
-- Mogensen, K., M.A. Balmaseda, and A.T. Weaver, 2012: The NEMOVAR    ocean data assimilation system implemented in the ECMWF ocean analysis for system 4, ''ECMWF Tech. Memorandum 668'', **59**.
+- Mogensen, K., M.A. Balmaseda, and A.T. Weaver, 2012: The NEMOVAR ocean data assimilation system implemented in the ECMWF ocean analysis for system 4, ''ECMWF Tech. Memorandum 668'', **59**.
 
-- Moore, A.M., H.G. Arango, G. Broquet, B.S. Powell, A.T. Weaver, and J. Zavala-Garay, 2011: The Regional Ocean Modeling System (ROMS)  4-dimensional variational data assimilations systems, Part I - System overview and formulation, ''Prog. Oceanogr.'', **91**, 34-49, https://doi:10.1016/j.pocean.2011.05.004.
+- Moore, A.M., H.G. Arango, G. Broquet, B.S. Powell, A.T. Weaver, and J. Zavala-Garay, 2011: The Regional Ocean Modeling System (ROMS)  4-dimensional variational data assimilation systems, Part I - System overview and formulation, ''Prog. Oceanogr.'', **91**, 34-49, https://[doi: 10.1016/j.pocean.2011.05.004](https://www.sciencedirect.com/science/article/abs/pii/S0079661111000516).
 
-- Moore, A., J. Zavala-Garay, H.G. Arango, C.A. Edwards, J. Anderson, and T. Hoar, 2020: Regional and basin scale applications of ensemble adjustment Kalman filter and 4D-Var ocean data assimilation systems, ''Progress in Oceanography'', **189**, 102450, https://doi.org/10.1016/j.pocean.2020.102450.
+- Moore, A., J. Zavala-Garay, H.G. Arango, C.A. Edwards, J. Anderson, and T. Hoar, 2020: Regional and basin scale applications of ensemble adjustment Kalman filter and 4D-Var ocean data assimilation systems, ''Progress in Oceanography'', **189**, 102450, [doi: 10.1016/j.pocean.2020.102450](https://www.sciencedirect.com/science/article/abs/pii/S0079661120301889?via%3Dihub).
 
 ---
 
