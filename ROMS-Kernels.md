@@ -187,6 +187,40 @@ https://github.com/myroms/roms_test/blob/main/lake_ice/Forward/Readme.md
 
 ---
 
+## Vegetation Model
+
+ROMS includes a **wave-flow-vegetation**  kernel to parameterize the drag force and wave energy dissipation due to vegetation (Beudin _et al._, 2017) and marsh dynamics (Kalra _et al._, 2021). The main available options are:
+
+  | CPP Option                   | Description               |
+  |------------------------------|---------------------------|
+  | **ANA_VEGETATION**           | If analytical vegetation initial conditions |
+  | **MARSH_DYNAMICS**           | If marsh dynamics: erosion, accretion, or retreat |
+  | **MARSH_SED_EROSION**        | If marsh sediment export via bedload exchange |
+  | **MARSH_TIDAL_RANGE**        | If tallying marsh mean tidal range |
+  | **MARSH_VERT_GROWTH**        | If marsh vertical growth through biomass production |
+  | **MARSH_WAVE_THRUST**        | If lateral wave thrust effects on marsh cells |
+  | **VEGETATION**               | If activating the submerged and emergent aquatic vegetation model |  
+  | **VEG_DRAG**                 | If activating drag effects due to waves and vegetation |
+  | **WVEG_STREAMING**           | If currents and wave dissipation due to vegetation |
+
+It includes two idealized Test Cases in the [ROMS test repository](https://github.com/myroms/roms_test) to evaluate the options for the vegetation model:
+
+- **`Marsh Test`:** Idealized case to evaluate the marsh dynamics available in the new vegetation kernel. Please check Kalra _et al._ (2021) for more information about this application.
+  
+  https://github.com/myroms/roms_test/blob/main/marsh_test/Readme.md
+
+- **`Vegetation Test`:** Idealized case to evaluate the drag effect of vegetation on currents. Please check Beudin _et al._ (2017) for detailed information about this case.
+  
+https://github.com/myroms/roms_test/blob/main/vegetation_test/Readme.md
+
+<u>**References**</u>:
+
+- Beudin, A.,  Kalra, T.S., Ganju, N.K., Warner, J.C., 2017: Development of a coupled wave-flow-vegetation interaction model, _Computers & Geosciences_, Vol **100,** 76-86, [**doi**: 10.1016/j.cageo.2016.12.010](https://www.sciencedirect.com/science/article/pii/S0098300416308184).
+
+- Kalra, T.S., Ganju, N.K., Aretxabaleta, A.L., Carr, J.A., Zafer,  D., Moriarty, J.M., 2021: Modeling Marsh Dynamics Using a 3-D  Coupled Wave-Flow-Sediment Model, _Front. Mar. Sci.,_ Vol **8**,  [**doi**: 10.3389/fmars.2021.740921](https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2021.740921/full).
+
+---
+
 ## Waves Effect on Currents
 
 The **`Vortex Force`** formulation of Uchiyama _et al._ (2010) has been added to the **ROMS** nonlinear kernel. It is based on **COAWST** implementation and improvements (Kumar _et al._, 2012) and activated with the option **`WEC_VF`**. It can be used in shallow coastal applications to allow the effect of waves on currents and vice versa.
