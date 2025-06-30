@@ -57,7 +57,7 @@ Currently, the **ECB** model includes 18 state tracer variables:
 | **17**  |   **irDOC** | **refractoryDOC**   |  Refractory Dissolved Organic Carbon concentration |
 | **18**  |   **iCalc**   | **calcium**              | Ca<sup>2+</sup> functional concentration |
 
-### References
+<u>**References**</u>:
 
 - Da, F., Friedrichs, M.A.M., St-Laurent, P., **2018**: Impacts of atmospheric nitrogen deposition and coastal nitrogen fluxes on oxygen concentrations in Chesapeake Bay, _J. Geophys. Res. Oceans_, **123**, 5004-5025. [doi:10.1029/2018JC014009](https://doi.org/10.1029/2018JC014009).
 
@@ -87,50 +87,11 @@ Currently, the **ECB** model includes 18 state tracer variables:
 
 ---
 
-## Waves Effect on Currents (WEC)
+## Sea Ice Model
 
-The **`Vortex Force`** formulation of Uchiyama _et al._ (2010) has been added to the **ROMS** nonlinear kernel. It is based on **COAWST** implementation and improvements (Kumar _et al._, 2012) and activated with the option **`WEC_VF`**. It can be used in shallow coastal applications to allow the effect of waves on currents and vice versa.
+The single-layer, sea ice model in **ROMS** was initially written by Paul Budgell (2005), maintained by Kate Hedstrom, and updated by Scott Durski (Durski and Kurapov, 2019, 2020). It is primarily based on Mellor and Kantha (1989) and Parkinson and Washington (1979). Now, the sea ice kernel has been cleaned, documented, and redesigned to facilitate adjoint-based applications in the future. It has only two state variables, **Fi** and **Si**, that can be expanded. The original code has at least 39 arrays. 
 
-| CPP Option          | Description        |
-|---------------------|--------------------|
-| **BOTTOM_STREAMING**        | If wave current bottom streaming term |
-| **ROLLER_SVENDSEN**           | If wave energy roller based on Svendsen (1984) |
-| **ROLLER_MONO**                   | if wave energy roller from monochromatic waves |
-| **ROLLER_RENIERS**                | If wave energy roller based on Reniers (2004) |
-| **SURFACE_STREAMERS**       | If wave current surface streaming term |
-| **WAVE_MIXING**                     | If enhanced vertical viscosity mixing from waves|
-| **WDISS_CHURTHOR**            | If wave dissipation from Church and Thornton (1993) |
-| **WDISS_GAMMA**                   | If wave dissipation when using the **InWave** model |
-| **WDISS_ROELVINK**               | If wave dissipation from Roelvink when using the **InWave** model |
-| **WDISS_THORGUZA**             | If wave dissipation from Thornton and Guza (1986) |
-| **WDISS_WAVEMOD**               | If wave dissipation is acquired from a coupled wave model |
-| **WEC_VF**                                | If wave-current vortex force from Uchiyma _et al._  (2010) |
-| **WEC**                                      |  **ROMS** internal option, which is activated in **globaldefs.h** |
-| **WET_DRY**                             | If wetting and drying land/sea mask |
-
-This algorithm is tested using the Shoreface Test.  This idealized coastal domain has a north-south periodic channel with a linear sloping shore on its eastern boundary. It is forced with wave data from the SWAN Model, which is read from an input NetCDF file.  The figure below shows the free-surface solution at **j=5** and time record **8**.
-
-![shoreface](https://github.com/user-attachments/assets/60d532da-2db0-46d9-b8d3-132dbf2ec841)
-
-For more information and instructions, please check:
-
-https://github.com/myroms/roms_test/blob/main/shoreface/Readme.md
-
-> [!NOTE]
-> This algorithm is not supported in the Tangent Linear (**TLM**), Representer (**RPM**), and Adjoint (**ADM**) kernels.  However, some terms are added to their time-stepping routines for future work, if the option is needed, but it is unlikely.
-
-### References:
-
-- Kumar, N., G. Voulgaris, J.C. Warner, J.C., and M., Olabarrieta, 2012: Implementation of a vortex force formalism in the coupled ocean-atmosphere-wave-sediment transport (COAWST) modeling system for inner-shelf and surf-zone applications, _Ocean Modeling_, **47**, 65-95, **doi**:10.1016/j.ocemod.2012.01.003
-
-- Uchiyama, Y., J.C. McWilliams, and A.F. Shchepetkin, 2010:  Wave current interaction in an oceanic circulation model with a  vortex-force formalism: Applications to surf zone, _Ocean Modeling_, **34**, 16-35, **doi:** 10.1016/j.ocemod.2010.04.002.
-
-I added a sea-ice model to ROMS. It was initially written by Paul Budgell (2005), maintained by Kate Hedstrom, and updated by Scott Durski (Durski and Kurapov, 2019, 2020). It is primarily based on Mellor and Kantha (1989) and Parkinson and Washington (1979). 
-
-## Sea-Ice Model (
-The sea-ice model has been cleaned, documented, and redesigned to facilitate adjoint-based applications in the future. It has only two state variables, **Fi** and **Si**, that can be expanded. The original code has at least 39 arrays. 
-
-```
+``` f90
 ! Define derived-type structure ice model state and internal arrays.
  
      TYPE T_ICE
@@ -188,11 +149,78 @@ The sea-ice model has been cleaned, documented, and redesigned to facilitate adj
       integer, parameter :: icW_io = 23 ! melt/freeze rate at Ice/Ocean
       integer, parameter :: icW_ro = 24 ! melt/freeze rate runoff
 ```
+The sea ice model is activated with the C-preprocessing option **`ICE_MODEL`**, and there are options for its configuration:
 
-### References:
+| CPP Option          | Description        |
+|---------------------|--------------------|
+| **ALBEDO_CSIM**        | if CSIM albedo formulation |
+| **ALBEDO_CURVE**       | if seawater albedo from curve |
+| **ALBEDO_SZO**         | if zenith angle from Briegleb et al. (1986) |
+| **ICE_MODEL**          | To activate ROMS native sea-ice model |
+| **ICE_THERMO**         | If thermodynamic component |
+| **ICE_MK**             | If Mellor-Kantha thermodynamics (only choice) |
+| **ICE_ALBEDO**         | if surface albedo over water, snow, or ice |
+| **ICE_ALB_EC92**       | If albedo computation from Ebert and Curry |
+| **ICE_MOMENTUM**       | If momentum component |
+| **ICE_MOM_BULK**       | If alternate ice-water stress computation |
+| **ICE_EVP**            | If elastic-viscous-plastic rheology |
+| **ICE_ADVECT**         | If advection of ice tracers |
+| **ICE_SMOLAR**         | If MPDATA advection scheme |
+| **ICE_UPWIND**         | If upwind advection scheme |
+| **ICE_BULK_FLUXES**    | If ice is part of the bulk flux computation |
+| **ICE_CONVSNOW**       | If the conversion of flooded snow to ice |
+| **ICE_STRENGTH_QUAD**  | If quadratic ice strength, a function of thickness |
+| **NO_SCORRECTION_ICE** | If no salinity correction under the ice |
+| **OUTFLOW_MASK**       | If Hibler-style outflow cells |
+
+An idealized test case, **`LAKE_ICE`**, illustrates how to configure this simple sea ice model in ROMS.  For more information and instructions, please check:
+
+https://github.com/myroms/roms_test/blob/main/lake_ice/Forward/Readme.md
+
+<u>**References**</u>:
 
 - Durski, S.M., and A.L. Kurapov, 2019: A high-resolution coupled ice-ocean model of winter circulation on the Bering sea shelf. Part I: Ice model refinements and skill assessments, _Ocean Modelling_, **133**, 145-161, **doi**:10.1016/j.ocemod.2018.11.004.
 
 - Durski, S.M., and A.L. Kurapov, 2020: A high-resolution coupled ice-ocean model of winter circulation on the Bering Sea Shelf. Part II: Polynyas and the shelf salinity distribution, _Ocean Modelling_, 156, 101696, **doi:**/10.1016/j.ocemod.2020.101696.
 
 - Mellor, G.L. and L. Kantha, 1989: An Ice-Ocean Coupled Model, _J. Geophys. Res._, **94**, 10937-10954. 
+
+---
+
+## Waves Effect on Currents (WEC)
+
+The **`Vortex Force`** formulation of Uchiyama _et al._ (2010) has been added to the **ROMS** nonlinear kernel. It is based on **COAWST** implementation and improvements (Kumar _et al._, 2012) and activated with the option **`WEC_VF`**. It can be used in shallow coastal applications to allow the effect of waves on currents and vice versa.
+
+| CPP Option          | Description        |
+|---------------------|--------------------|
+| **BOTTOM_STREAMING**        | If wave current bottom streaming term |
+| **ROLLER_SVENDSEN**           | If wave energy roller based on Svendsen (1984) |
+| **ROLLER_MONO**                   | if wave energy roller from monochromatic waves |
+| **ROLLER_RENIERS**                | If wave energy roller based on Reniers (2004) |
+| **SURFACE_STREAMERS**       | If wave current surface streaming term |
+| **WAVE_MIXING**                     | If enhanced vertical viscosity mixing from waves|
+| **WDISS_CHURTHOR**            | If wave dissipation from Church and Thornton (1993) |
+| **WDISS_GAMMA**                   | If wave dissipation when using the **InWave** model |
+| **WDISS_ROELVINK**               | If wave dissipation from Roelvink when using the **InWave** model |
+| **WDISS_THORGUZA**             | If wave dissipation from Thornton and Guza (1986) |
+| **WDISS_WAVEMOD**               | If wave dissipation is acquired from a coupled wave model |
+| **WEC_VF**                                | If wave-current vortex force from Uchiyma _et al._  (2010) |
+| **WEC**                                      |  **ROMS** internal option, which is activated in **globaldefs.h** |
+| **WET_DRY**                             | If wetting and drying land/sea mask |
+
+This algorithm is tested using the Shoreface Test.  This idealized coastal domain has a north-south periodic channel with a linear sloping shore on its eastern boundary. It is forced with wave data from the SWAN Model, which is read from an input NetCDF file.  The figure below shows the free-surface solution at **j=5** and time record **8**.
+
+![shoreface](https://github.com/user-attachments/assets/60d532da-2db0-46d9-b8d3-132dbf2ec841)
+
+For more information and instructions, please check:
+
+https://github.com/myroms/roms_test/blob/main/shoreface/Readme.md
+
+> [!NOTE]
+> This algorithm is not supported in the Tangent Linear (**TLM**), Representer (**RPM**), and Adjoint (**ADM**) kernels.  However, some terms are added to their time-stepping routines for future work, if the option is needed, but it is unlikely.
+
+<u>**References**</u>:
+
+- Kumar, N., G. Voulgaris, J.C. Warner, J.C., and M., Olabarrieta, 2012: Implementation of a vortex force formalism in the coupled ocean-atmosphere-wave-sediment transport (COAWST) modeling system for inner-shelf and surf-zone applications, _Ocean Modeling_, **47**, 65-95, **doi**:10.1016/j.ocemod.2012.01.003
+
+- Uchiyama, Y., J.C. McWilliams, and A.F. Shchepetkin, 2010:  Wave current interaction in an oceanic circulation model with a vortex-force formalism: Applications to surf zone, _Ocean Modeling_, **34**, 16-35, **doi:** 10.1016/j.ocemod.2010.04.002.
