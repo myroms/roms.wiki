@@ -133,7 +133,7 @@ Notice that the standard deviation structure for I/O management increased its in
 
 ---
 
-## Split Mixed-Precision 4D-Var
+## Split Mixed-Resolution 4D-Var
 
 The split **4D-Var** scheme allows mixed-resolution applications in which the **`background and analysis phases`** are run at a higher resolution (**outer** loops) than the **`increment phase`** doing the minimization (**inner** loops) with the tangent linear model (**TLM**) and adjoint model (**ADM**) kernels.
 
