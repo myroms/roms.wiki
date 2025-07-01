@@ -80,4 +80,6 @@ git config pull.rebase true          (must be done once per local repository)
 git pull jcsda-origin develop
 git pull
 git push                             (Bypasses rule violations for refs/heads/develop)
+
+git pull jcsda-origin -p             (prunes deleted jcsda-origin branches)
 ```
