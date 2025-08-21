@@ -1,5 +1,7 @@
 <img width="691" alt="image" src="https://github.com/user-attachments/assets/21cc2956-ecfa-4620-85af-de9db98bfec3">
 
+## 4D-Var Algorithms
+
 In the **4D-Var** algorithms, several state/control vector copies are needed to store **ROMS** trajectories, background, error covariance standard deviations, error covariance normalization coefficients, impulse forcing, eigenvectors, conjugate directions, and other transformations. They are also used to read/write state vectors into NetCDF files. The list below documents how these state vectors are used to help manage memory better in some parts of the code.
 
 | State  | ID    | Time Index |  Description |
