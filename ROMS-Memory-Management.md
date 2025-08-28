@@ -13,8 +13,9 @@ In the **4D-Var** algorithms, several state/control vector copies are needed to 
 | b_*    | 14    | 1          | Initial conditions error covariance normalization factors |
 |        | 15    | 2          | Model error covariance **B** model normalization factors |
 | d_*    | 18    | N/A        | Conjugate directions, eigenvectors |
+|        | 19    | N/A        | Fractional Incremental Analysis Update (IAU) contribution |
 | e_*    | 10    | 1          | Initial conditions **B** standard deviations state vector |
 |        | 11    | 2          | Model **B** standard deviations state vector |
 | f_*    | 7     | N/A        | Time interpolated impulse forcing |
-| f_*G   | 19    | 1, 2       | Impulse forcing snapshots |
+| f_*G   | N/A   | 1, 2       | Impulse forcing snapshots |
 | f_*S   | N/A   | 1, 2       | Time convolutions snapshots |
