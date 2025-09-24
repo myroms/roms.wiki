@@ -1,3 +1,6 @@
+<img width="1200" alt="AGU_Award_ArangoMooreWilkin" src="https://github.com/user-attachments/assets/4ff5d4a8-e3a4-4d4d-bd7c-725daa147c12" />
+
+
 # Regional Ocean Modeling System (ROMS)
 
 | ROMS | Check also https://www.myroms.org/wiki |  ROMS-JEDI   |
