@@ -1,5 +1,6 @@
-<img width="1200" alt="AGU_Award_ArangoMooreWilkin" src="https://github.com/user-attachments/assets/4ff5d4a8-e3a4-4d4d-bd7c-725daa147c12" />
+<img width="1200" alt="AGU_Award_ArangoMooreWilkin" src="https://github.com/user-attachments/assets/b30fe607-fe71-485b-b4e1-0212e19d271b" />
 
+---
 
 # Regional Ocean Modeling System (ROMS)
 
