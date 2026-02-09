@@ -44,3 +44,19 @@ To accelerate the reading and writing with **PIO**, **ROMS** declares and initia
 
 <img width="960" alt="image" src="https://github.com/user-attachments/assets/027f2789-3765-492b-becc-7ae4ad97db88" />
 
+## Delayed Synchronization
+
+We could use option **`PIO_METHOD=3`** in **roms.in** to activate parallel read and serial write of **NetCDF4** files. However, the files are not synchronized (written) to disk until a call to **`PIO_closefile`** is made at the end of the simulation.
+
+The reason **PIO** and **NetCDF4** do not synchronize data (**I/O** buffering and caching) to disk until the file is closed is primarily to maximize performance by keeping data in memory. Writing to disk is slow; buffering allows multiple write operations to be batched into a single, efficient operation. Data is automatically synchronized when **`PIO_closefile`** is called.
+
+The key reasons for delayed synchronization are:
+
+- **`Performance Optimization`: NetCDF4** caches data in memory, which is significantly faster than writing directly to the disk for every **`PIO_write_darray`** call.
+- **`Metadata Management`:** The final file structure, including internal indexing and file system metadata, is best finalized at the end to ensure file integrity.
+- **`Reduced Disk Load`:** Delaying the synchronization reduces the number of calls to the underlying file system, improving overall parallel **I/O** efficiency. 
+
+Alternatively, one could use **`nc_sync()`** to manually call the synchronization function to force pending writes to disk, although this can be slow. Or use **`NC_SHARE`** when opening or creating a file to enable more frequent synchronization, though this may incur a performance penalty. 
+
+> [!CAUTION]
+> If a program terminates abnormally before calling **`PIO_closefile`**, the data in the buffer may be lost.
