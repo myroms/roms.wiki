@@ -11,9 +11,9 @@ Generally, writing is a more frequent and complicated operation than reading. Th
 
 ## PIO Library
 
-The **PIO** library has two modes of parallel I/O, which are only possible with the **MPI** applications.
+The **PIO** library provides two parallel I/O modes that are available only with **MPI** applications.
 
-- **Synchronous:** MPI intra-communication mode. A subset of processes or all processors perform both I/O and computations. The users specify the number of I/O tasks, **`PIO_IOTASKS`** parameter, and how they are distributed across HPC nodes as a function of the **ROMS** MPI-communicato object, **OCN_COMM_WORLD**. It is often desirable to **shift** the first I/O tasks using the **PIO_BASE** parameter from the first computational task, since it has higher memory requirements than other processes. If the MPI processes are **scattered** across several computer nodes, it is highly recommended to spread all I/O tasks evenly across all nodes using the **`PIO_STRIDE`** parameter. **Avoid** all I/O processes occupying the same node. This strategy is illustrated below.
+- **Synchronous:** MPI intra-communication mode. A subset of processes or all processors perform both I/O and computations. The users specify the number of I/O tasks, **`PIO_IOTASKS`** parameter, and how they are distributed across HPC nodes as a function of the **ROMS** MPI-communicato object, **OCN_COMM_WORLD**. It is often desirable to **shift** the first I/O tasks using the **PIO_BASE** parameter from the first computational task, since it has higher memory requirements than other processes. If the MPI processes are **scattered** across several computer nodes, it is highly recommended to evenly distribute all I/O tasks across all nodes using the **`PIO_STRIDE`** parameter. **Avoid** all I/O processes occupying the same node. This strategy is illustrated below.
 
    - In the **`Box Rearrangement`**, data is continuously rearranged from computational to I/O processes according to the data ordering in the file. Since data ordering between computational and I/O partitions may differ, the rearrangement will require **all-to-all** MPI communications. Each computing tile may transfer data to one or more I/O processes.
    - In the **`Subset Rearrangement`**, each I/O process is associated with a subset of computing processes. The computing tile sends its data to a unique I/O process. The data on all I/O processes may be more fragmented than the ordering on disk, which may increase the MPI communication to the storage medium. However, this method scales better since **all-to-all** MPI communications are unnecessary.
@@ -32,7 +32,7 @@ The **`PIO`** configuration for a particular application is set in the **ROMS** 
 
 <img width="960" alt="image" src="https://github.com/user-attachments/assets/ae134750-48d7-4f46-bdb6-28a7c33eafd0" />
 
-Notice that the standard **NetCDF3/NetCDF4** and **PIO** libraries coexist in a **ROMS** executable. We can choose which library is used during reading (**`INP_LIB`**) and writing (**`OUT_LIB`**). The **ROMS** design is very flexible, as shown below, depending, for example, on the value of **`HIS(ng)%IOtype`** in the derived **TYPE T_IO** structure for each **ROMS** input or output file, which can have a value of either **io_nf90** or **io_pio**.
+Notice that the standard **NetCDF3/NetCDF4** and **PIO** libraries coexist in a **ROMS** executable. We can choose which library to use for reading (**`INP_LIB`**) and writing (**`OUT_LIB`**). The **ROMS** design is very flexible, as shown below, depending, for example, on the value of **`HIS(ng)%IOtype`** in the derived **TYPE T_IO** structure for each **ROMS** input or output file, which can have a value of either **io_nf90** or **io_pio**.
 
 <img width="960" alt="image" src="https://github.com/user-attachments/assets/d57db05d-466e-4fea-bf42-d882062ea797" />
 
@@ -67,3 +67,116 @@ Alternatively, one could use **`nc_sync()`** to manually call the synchronizatio
 
 > [!CAUTION]
 > If a program terminates abnormally before calling **`PIO_closefile`**, the data in the buffer may be lost.
+
+## USEC 3km Benchmark
+
+The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms_test/blob/main/USEC/RBL4DVAR_mixres/Readme.md) application is used to benchmark ROMS I/O with the standard NetCDF and PIO libraries.
+
+- **Case 07:**
+  - **Options:** `DEFLATE`, `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, **GRID_EXTRACT**, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
+  - **PIO Parameters:** `inp_lib =` **2**, `out_lib =` **2**, `pio_method =` **3**, `pio_NumIOtasks =` **2**
+  - **Compression Parameters:** `shuffle =` **1**, `deflate =` **1**, `deflate_level =` **1**
+  - **Elapsed time:** 6:00:23  to  6:36:56  (36 min, 33 sec)
+  - **Profiling:** `CPU Average =` **2041.357 sec**,  `CPU Total =` **24496.286 sec** (12 PETs)
+
+``` d
+     5560607736 Feb 22 18:37 usec6km_roms_fwd_20190827.nc
+      601028687 Feb 22 18:36 usec3km_roms_qck_20190827.nc
+    21404576550 Feb 22 18:36 usec3km_roms_his_20190827.nc
+       29536640 Feb 22 18:34 usec3km_roms_mod_20190827.nc
+      288549636 Feb 22 18:34 usec3km_roms_rst_20190827.nc
+
+    20.413G   usec3km_roms_his_20190827.nc   (PIO,  netCDF-4)
+    29M	      usec3km_roms_mod_20190827.nc   (PIO,  netCDF-4)
+    574M      usec3km_roms_qck_20190827.nc   (PIO,  netCDF-4)
+    276M      usec3km_roms_rst_20190827.nc   (PIO,  netCDF-4)
+    5.304G    usec6km_roms_fwd_20190827.nc   (NF90, netCDF-4)
+    26.593G   total
+```
+
+- **Case 08:**
+  - **Options:** `DEFLATE`, `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
+  - **PIO Parameters:** `inp_lib =` **2**, `out_lib =` **2**, `pio_method =` **2**, `pio_NumIOtasks =` **2**
+  - **Compression Parameters:** `shuffle =` **1**, `deflate =` **1**, `deflate_level =` **1**
+  - **Elapsed time:** 6:40:32  to  7:08:44   (28 min, 12 sec)
+  - **Profiling:** `CPU Average =` **1679.784 sec**,  `CPU Total =` **20157.407 sec** (12 PETs)
+
+``` d
+     5560607736 Feb 22 19:08 usec6km_roms_fwd_20190827.nc
+      972942020 Feb 22 19:08 usec3km_roms_qck_20190827.nc
+    32953746000 Feb 22 19:08 usec3km_roms_his_20190827.nc
+       29509212 Feb 22 19:08 usec3km_roms_mod_20190827.nc
+      460977056 Feb 22 19:08 usec3km_roms_rst_20190827.nc
+
+    31.428G   usec3km_roms_his_20190827.nc   (PIO,  64-bit offset)
+    29M	      usec3km_roms_mod_20190827.nc   (PIO,  64-bit offset)
+    928M      usec3km_roms_qck_20190827.nc   (PIO,  64-bit offset)
+    440M      usec3km_roms_rst_20190827.nc   (PIO,  64-bit offset)
+    5.304G    usec6km_roms_fwd_20190827.nc   (NF90, netCDF-4)
+    38.126G   total
+```
+
+- **Case 09:**
+  - **Options:** `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
+  - **PIO Parameters:** `inp_lib = `**2**, `out_lib =` **1**, `pio_method =` **2**, `pio_NumIOtasks =` **2**
+  - **Compression Parameters:** `shuffle =` **1**, `deflate =` **1**, `deflate_level =` **1**     (no compression, `DEFLATE` is off)
+  - **Elapsed time:** 7:23:54  to  7:49:41   (25 min, 47 sec)
+  - **Profiling:** `CPU Average =` **1541.751 sec**,  `CPU Total =` **18501.013 sec** (12 PETs)
+``` d
+     8395341139 Feb 22 19:49 usec6km_roms_fwd_20190827.nc
+      973165553 Feb 22 19:49 usec3km_roms_qck_20190827.nc
+    33296935876 Feb 22 19:49 usec3km_roms_his_20190827.nc
+       29536640 Feb 22 19:49 usec3km_roms_mod_20190827.nc
+      466900251 Feb 22 19:49 usec3km_roms_rst_20190827.nc
+
+    31.755G   usec3km_roms_his_20190827.nc   (NF90, netCDF-4)
+    29M       usec3km_roms_mod_20190827.nc   (NF90, netCDF-4)
+    929M      usec3km_roms_qck_20190827.nc   (NF90, netCDF-4)
+    446M      usec3km_roms_rst_20190827.nc   (NF90, netCDF-4)
+    8.007G    usec6km_roms_fwd_20190827.nc   (NF90, netCDF-4)
+    41.163G   total
+```
+
+- **Case 10:**
+  - **Options:** `GRID_EXTRACT`, `OUT_DOUBLE`, `PIO_LIB`, `VERIFICATION`
+  - **PIO Parameters:** `inp_lib =` **2**, `out_lib =` **1**, `pio_method =` **2**, `pio_NumIOtasks =` **2**
+  - **Compression Parameters:** shuffle = 1, deflate = 1, deflate_level = 1     (no compression, `DEFLATE` is off)
+  - **Elapsed time:** 11:17:48  to  11:43:47   (25 min, 59 sec)
+  - **Profiling:** `CPU Average =` **1553.637 sec**,  `CPU Total =` **18643.648 sec** (12 PETs)
+
+``` d
+       29509212 Feb 23 11:43 usec3km_roms_mod_20190827.nc
+      460977080 Feb 23 11:43 usec3km_roms_rst_20190827.nc
+      972942044 Feb 23 11:43 usec3km_roms_qck_20190827.nc
+     8281000400 Feb 23 11:43 usec6km_roms_fwd_20190827.nc
+    32953746024 Feb 23 11:43 usec3km_roms_his_20190827.nc
+
+    31.428G   usec3km_roms_his_20190827.nc   (NF90, 64-bit offset)
+    29M       usec3km_roms_mod_20190827.nc   (NF90, 64-bit offset)
+    928M      usec3km_roms_qck_20190827.nc   (NF90, 64-bit offset)
+    440M      usec3km_roms_rst_20190827.nc   (NF90, 64-bit offset)
+    7.898G    usec6km_roms_fwd_20190827.nc   (NF90, 64-bit offset)
+    40.721G   total
+```
+
+- **Case 11:**
+  - **Options:** `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
+  - **PIO Parameters:** `inp_lib =` **2**, `out_lib =` **2**, `pio_method =` **3**, `pio_NumIOtasks =` **2**
+  - **Compression Parameters:** `shuffle =` **1**, `deflate =` **1**, `deflate_level =` **1**      (no compression, `DEFLATE` is off)
+  - **Elapsed time:** 12:24:36  to  12:50:12  (25 min, 36 sec)
+  - **Profiling:** `CPU Average =` **1523.794 sec**,  `CPU Total =` **18285.524 sec** (12 PETs)
+
+``` d
+     8395341139 Feb 23 12:50 usec6km_roms_fwd_20190827.nc
+      973162965 Feb 23 12:50 usec3km_roms_qck_20190827.nc
+    33296933285 Feb 23 12:50 usec3km_roms_his_20190827.nc
+       29536640 Feb 23 12:50 usec3km_roms_mod_20190827.nc
+      466897660 Feb 23 12:50 usec3km_roms_rst_20190827.nc
+
+    31.755G   usec3km_roms_his_20190827.nc   (PIO,  netCDF-4)
+    29M       usec3km_roms_mod_20190827.nc   (PIO,  netCDF-4)
+    929M      usec3km_roms_qck_20190827.nc   (PIO,  netCDF-4)
+    446M      usec3km_roms_rst_20190827.nc   (PIO,  netCDF-4)
+    8.007G    usec6km_roms_fwd_20190827.nc   (NF20, netCDF-4)
+    41.163G   total
+```
