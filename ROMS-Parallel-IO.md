@@ -70,7 +70,7 @@ Alternatively, one could use **`nc_sync()`** to manually call the synchronizatio
 
 ## USEC 3km Benchmark
 
-The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms_test/blob/main/USEC/RBL4DVAR_mixres/Readme.md) application is (**561x243x50**) used to benchmark **ROMS** I/O with the NetCDF **NF90** and **PIO** libraries. It is run on a desktop Linux box (16 CPUs and 1 GPU with 384 CUDA cores, NVIDIA), with 12 CPUs and a 3x4 partition, compiled with ifort (Spack-Stack 1.9). The configuration has the following characteristics:
+The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms_test/blob/main/USEC/RBL4DVAR_mixres/Readme.md) application (**561x243x50**) is used to benchmark **ROMS** I/O with the NetCDF **NF90** and **PIO** libraries. It is run on a desktop Linux box (16 CPUs and 1 GPU with 384 CUDA cores, NVIDIA), with 12 CPUs and a 3x4 partition, compiled with ifort (Spack-Stack 1.9). Users must investage the proper configuration for their computer systema The **USEC 3km** configuration has the following characteristics:
 
 - The **ROMS NLM** kernel is run in double precision, and the output files are in double precision.
 - A three-day simulation with 720 timesteps.
