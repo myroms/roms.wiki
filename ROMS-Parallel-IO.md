@@ -90,14 +90,6 @@ The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms
 | 3    | 2<br>PIO | 2<br>PIO  | 2    | 64-bit offset | N/A    |  N/A         |  38.126 GB  | 28:12    |
 | 4    | 2<br>PIO | 1<br>NF90 | 2    | netCDF-4      | No     |  N/A, NF90   |  41.163 GB  | 25:47    |
 | 5    | 2<br>PIO | 1<br>NF90 | 2    | 64-bit offset | N/A    |  N/A         |  40.721 GB  | 25:59    |
-
-| Case  | inp_lib | out_lib | pio_method | File Type     | Compression   | Delayed Sync | Files Size  | Elapsed Time <br> mm:ss | 
-:-------|--------:|--------:|:----------:|---------------|:-------------:|:------------:|:-----------:|:------------------------:
-| 1     | 2, PIO  | 2, PIO  | 3          | netCDF-4      | Yes           |  PIO, NF90   |  26.593 GB  | 36:56                   |
-| 2     | 2, PIO  | 2, PIO  | 3          | netCDF-4      | No            |  PIO, NF90   |  41.163 GB  | 25:36                   |
-| 3     | 2, PIO  | 2, PIO  | 2          | 64-bit offset | N/A           |  N/A         |  38.126 GB  | 28:12                   |
-| 4     | 2, PIO  | 1, NF90 | 2          | netCDF-4      | No            |  N/A, NF90   |  41.163 GB  | 25:47                   |
-| 5     | 2, PIO  | 1, NF90 | 2          | 64-bit offset | N/A           |  N/A         |  40.721 GB  | 25:59                   |
        
 - **Case 1:**
   - **Options:** `DEFLATE`, `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
