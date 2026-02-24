@@ -70,16 +70,18 @@ Alternatively, one could use **`nc_sync()`** to manually call the synchronizatio
 
 ## USEC 3km Benchmark
 
-The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms_test/blob/main/USEC/RBL4DVAR_mixres/Readme.md) application (**561x243x50**) is used to benchmark **ROMS** I/O with the NetCDF **NF90** and **PIO** libraries. It is run on a desktop Linux box (16 CPUs and 1 GPU with 384 CUDA cores, NVIDIA), with 12 CPUs and a 3x4 partition, compiled with ifort (Spack-Stack 1.9). Users must investage the proper configuration for their computer systema The **USEC 3km** configuration has the following characteristics:
+The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms_test/blob/main/USEC/RBL4DVAR_mixres/Readme.md) application (**561x243x50**) is used to benchmark **ROMS I/O** with the NetCDF **NF90** and **PIO** libraries. It is run on a desktop Linux box (16 CPUs and 1 GPU with 384 CUDA cores, NVIDIA), with **12** CPUs and a **3x4** partition, compiled with **ifort** (Spack-Stack 1.9). Please investigate the proper configuration for your computer systems. The **USEC 3km** configuration has the following characteristics:
 
-- The **ROMS NLM** kernel is run in double precision, and the output files are in double precision.
-- A three-day simulation with 720 timesteps.
-- The option **`GRID_EXTRACT`** is activated to extract a coarser 6km trajectory (**281x122x50**) by decimation to be used as a background trajectory in the 4D-Var data assimilation algorithm and written into **`usec6km_roms_fwd_20190827.nc`**.
-- The option **`VERIFICATION`** is activated to interpolate the model solution at the observation location, **H(x)** operator. They are written to the output file **`usec3km_roms_mod_20190827.nc`**.
-- The option **`DEFLATE`** may or may not be activated to compress only output **NetCDF4/HDF5**. It is not possible to compress **NetCDF-3** files with a **64-bit offset**. The table below shows that the size of all output files is reduced by **35%** to **26.593 GB**, down from **41.163 GB**. However, the CPU (elapsed time) takes about **8.5** minutes longer, resulting in a **44%** increase. Thus, the decision is about what is more important: disk space, file transfer bandwidth to storage, or CPU time. As the applications become larger, the CPU penalty in compression tends to decrease.
+- The **ROMS NLM** kernel is run in double precision, and the output files are written in double precision.
+- A three-day simulation with **720** timesteps.
+- The option **`GRID_EXTRACT`** is activated to extract a coarser **6km** trajectory (**281x122x50**) by decimation to be used as a background trajectory in the **4D-Var** data assimilation algorithm and written into **`usec6km_roms_fwd_20190827.nc`**.
+- The option **`OUT_NETCDF4`** activates writing all output files with the **NetCDF4/HDF5** format in **ROMS**. These files can be compressed by activating **`DEFLATE`**. In addition, the user can activate **`DELAYED_SYNC_NF90`** to avoid flushing the buffers to disk each time an unlimited-dimension record is written, thereby improving efficiency. It is up to the **NetCDF4/HDF5** libraries to determine their flushing frequency for performance. The files are accessible after they are closed.
+- The option **`VERIFICATION`** is activated to interpolate the model solution at the observation location, **H(x)** operator. They are written into the output file **`usec3km_roms_mod_20190827.nc`**.
+- The option **`DEFLATE`** may or may not be activated to compress only output **NetCDF4/HDF5** files. It is not possible to compress **NetCDF-3** files with a **64-bit offset**.
 - The options **`DELAYED_SYNC_NF90`** and **`DELAYED_SYNC_NF90`** are activated to avoid synchronization to disk for each output unlimited time dimension records for efficiency. They are only possible on **NetCDF-4/HDF5** output files.
 - **ROMS** supports both NetCDF **NF90** (**`OUT_NETCDF4`**) and **PIO** (**`PIO_LIB`**) libraries which are controlled by the **`inp_lib`** and **`out_lib`** configuration parameters.
 - The history, quicksave, and extracted fields by decimation are saved hourly (**73** records).
+- The table below shows the effects of file compression with the **`DEFLATE`** option and delayed synchronization. In **Case 1**, the size of all output files is reduced by **35%** to **26.593 GB**, down from **41.163 GB**. However, the CPU (elapsed time) takes about **8.5** minutes longer, resulting in a **44%** increase. Thus, the decision is about what is more important: disk space, file transfer bandwidth to storage, CPU time, or pricing in cloud computer services. As the applications become larger, the CPU penalty in compression tends to decrease. However, you'll need to evaluate your application benchmarks.
 
 | Case  | inp_lib | out_lib | pio_method | File Type     | Compression   | Delayed Sync | Files Size  | Elapsed Time <br> mm:ss | 
 :-------|--------:|--------:|:----------:|---------------|:-------------:|:------------:|:-----------:|:------------------------:
@@ -87,7 +89,7 @@ The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms
 | 2     | 2, PIO  | 2, PIO  | 3          | netCDF-4      | No            |  PIO, NF90   |  41.163 GB  | 25:36                   |
 | 3     | 2, PIO  | 2, PIO  | 2          | 64-bit offset | N/A           |  N/A         |  38.126 GB  | 28:12                   |
 | 4     | 2, PIO  | 1, NF90 | 2          | netCDF-4      | No            |  N/A, NF90   |  41.163 GB  | 25:47                   |
-| 5     | 2, PIO  | 1, NF90 | 2          | 64-bit offset | N/A           |  N/A         |  40.721 GB  | 25:59          
+| 5     | 2, PIO  | 1, NF90 | 2          | 64-bit offset | N/A           |  N/A         |  40.721 GB  | 25:59                   |
        
 - **Case 1:**
   - **Options:** `DEFLATE`, `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
