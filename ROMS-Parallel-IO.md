@@ -83,6 +83,14 @@ The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms
 - The history, quicksave, and extracted fields by decimation are saved hourly (**73** records).
 - The table below shows the effects of file compression with the **`DEFLATE`** option and delayed synchronization. In **Case 1**, the size of all output files is reduced by **35%** to **26.593 GB**, down from **41.163 GB**. However, the CPU (elapsed time) takes about **8.5** minutes longer, resulting in a **44%** increase. Thus, the decision is about what is more important: disk space, file transfer bandwidth to storage, CPU time, or pricing in cloud computer services. As the applications become larger, the CPU penalty in compression tends to decrease. However, you'll need to evaluate your application benchmarks.
 
+| Case | inp_lib  | out_lib  | PIO <br>Method | File Type | Deflate | Delayed Sync | Files Size | Elapsed Time <br> mm:ss | 
+:------|:--------:|:--------:|:--------------:|-----------|:-------:|:------------:|:----------:|:------------------------:
+| 1    | 2<br>PIO | 2<br>PIO  | 3    | netCDF-4      | Yes    |  PIO, NF90   |  26.593 GB  | 36:56    |
+| 2    | 2<br>PIO | 2<br>PIO  | 3    | netCDF-4      | No     |  PIO, NF90   |  41.163 GB  | 25:36    |
+| 3    | 2<br>PIO | 2<br>PIO  | 2    | 64-bit offset | N/A    |  N/A         |  38.126 GB  | 28:12    |
+| 4    | 2<br>PIO | 1<br>NF90 | 2    | netCDF-4      | No     |  N/A, NF90   |  41.163 GB  | 25:47    |
+| 5    | 2<br>PIO | 1<br>NF90 | 2    | 64-bit offset | N/A    |  N/A         |  40.721 GB  | 25:59    |
+
 | Case  | inp_lib | out_lib | pio_method | File Type     | Compression   | Delayed Sync | Files Size  | Elapsed Time <br> mm:ss | 
 :-------|--------:|--------:|:----------:|---------------|:-------------:|:------------:|:-----------:|:------------------------:
 | 1     | 2, PIO  | 2, PIO  | 3          | netCDF-4      | Yes           |  PIO, NF90   |  26.593 GB  | 36:56                   |
