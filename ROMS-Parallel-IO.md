@@ -16,13 +16,13 @@ The **PIO** library provides two parallel I/O modes that are available only with
 - **Synchronous:** MPI intra-communication mode. A subset of processes or all processors perform both I/O and computations. The users specify the number of I/O tasks, **`PIO_IOTASKS`** parameter, and how they are distributed across HPC nodes as a function of the **ROMS** MPI-communicato object, **OCN_COMM_WORLD**. It is often desirable to **shift** the first I/O tasks using the **PIO_BASE** parameter from the first computational task, since it has higher memory requirements than other processes. If the MPI processes are **scattered** across several computer nodes, it is highly recommended to evenly distribute all I/O tasks across all nodes using the **`PIO_STRIDE`** parameter. **Avoid** all I/O processes occupying the same node. This strategy is illustrated below.
 
    - In the **`Box Rearrangement`**, data is continuously rearranged from computational to I/O processes according to the data ordering in the file. Since data ordering between computational and I/O partitions may differ, the rearrangement will require **all-to-all** MPI communications. Each computing tile may transfer data to one or more I/O processes.
-   - In the **`Subset Rearrangement`**, each I/O process is associated with a subset of computing processes. The computing tile sends its data to a unique I/O process. The data on all I/O processes may be more fragmented than the ordering on disk, which may increase the MPI communication to the storage medium. However, this method scales better since **all-to-all** MPI communications are unnecessary.
+   - In the **`Subset Rearrangement`**, each I/O process is associated with a subset of computing processes. The computing tile sends its data to a unique I/O process. The data on all I/O processes may be more fragmented than the disk ordering, which may increase MPI communication to the storage medium. However, this method scales better since **all-to-all** MPI communications are unnecessary.
 
 <img width="960" alt="image" src="https://github.com/user-attachments/assets/407cad24-2f6d-44f6-b7b4-6f64e046cd1a" />
 
 <img width="960" alt="image" src="https://github.com/user-attachments/assets/90ced01d-51a8-413a-a9ca-422482e5db39" />
 
-- **Asynchronous**: MPI inter-communications mode. The I/O tasks are a **disjoint** set of **dedicated** I/O processes that **do not** perform computations. It is possible to have groups of computational units running separate models, like coupling, where all the I/O data is sent to dedicated processes. In **ROMS**, this I/O mode is activated with **`ASYNCHRONOUS_PIO`** and **`DISJOINTED`** communicators. It's not very easy and requires further work.
+- **Asynchronous**: MPI inter-communications mode. The I/O tasks are a **disjoint** set of **dedicated** I/O processes that **do not** perform computations. It is possible to have groups of computational units running separate models, such as coupling, where all I/O data is sent to dedicated processes. In **ROMS**, this I/O mode is activated with **`ASYNCHRONOUS_PIO`** and **`DISJOINTED`** communicators. It's not very easy and requires further work.
 
 <img width="960" alt="image" src="https://github.com/user-attachments/assets/6f717f6e-6a66-495f-a866-c02d7be86c72" />
 
@@ -40,7 +40,7 @@ Notice that the standard **NetCDF3/NetCDF4** and **PIO** libraries coexist in a 
 
 ## I/O Descriptors
 
-To accelerate the reading and writing with **PIO**, **ROMS** declares and initializes the I/O descriptors once at the beginning of the computations. They are used in the parallel decomposition mapping from computational to I/O processes and vice versa for all ROMS **C**-type variables, array **ranks**, and array **kinds**. It specifies how data in memory should be written to or read from disk. The I/O descriptors are declared in **`mod_pio_netcdf.F`** and initialized in module **`set_pio.F`**, routine **`set_iodecomp`**.
+To accelerate the reading and writing with **PIO**, **ROMS** declares and initializes the I/O descriptors once at the beginning of the computations. They are used in the parallel decomposition mapping between computational and I/O processes for all ROMS **C**-type variables, array **ranks**, and array **kinds**. It specifies how data in memory should be written to or read from disk. The I/O descriptors are declared in **`mod_pio_netcdf.F`** and initialized in module **`set_pio.F`**, routine **`set_iodecomp`**.
 
 <img width="960" alt="image" src="https://github.com/user-attachments/assets/027f2789-3765-492b-becc-7ae4ad97db88" />
 
@@ -70,10 +70,27 @@ Alternatively, one could use **`nc_sync()`** to manually call the synchronizatio
 
 ## USEC 3km Benchmark
 
-The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms_test/blob/main/USEC/RBL4DVAR_mixres/Readme.md) application is used to benchmark ROMS I/O with the standard NetCDF and PIO libraries.
+The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms_test/blob/main/USEC/RBL4DVAR_mixres/Readme.md) application is (**561x243x50**) used to benchmark **ROMS** I/O with the NetCDF **NF90** and **PIO** libraries. It is run on a desktop Linux box (16 CPUs and 1 GPU with 384 CUDA cores, NVIDIA), with 12 CPUs and a 3x4 partition, compiled with ifort (Spack-Stack 1.9). The configuration has the following characteristics:
 
-- **Case 07:**
-  - **Options:** `DEFLATE`, `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, **GRID_EXTRACT**, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
+- The **ROMS NLM** kernel is run in double precision, and the output files are in double precision.
+- A three-day simulation with 720 timesteps.
+- The option **`GRID_EXTRACT`** is activated to extract a coarser 6km trajectory (**281x122x50**) by decimation to be used as a background trajectory in the 4D-Var data assimilation algorithm and written into **`usec6km_roms_fwd_20190827.nc`**.
+- The option **`VERIFICATION`** is activated to interpolate the model solution at the observation location, **H(x)** operator. They are written to the output file **`usec3km_roms_mod_20190827.nc`**.
+- The option **`DEFLATE`** may or may not be activated to compress only output **NetCDF4/HDF5**. It is not possible to compress **NetCDF-3** files with a **64-bit offset**. The table below shows that the size of all output files is reduced by **35%** to **26.593 GB**, down from **41.163 GB**. However, the CPU (elapsed time) takes about **8.5** minutes longer, resulting in a **44%** increase. Thus, the decision is about what is more important: disk space, file transfer bandwidth to storage, or CPU time. As the applications become larger, the CPU penalty in compression tends to decrease.
+- The options **`DELAYED_SYNC_NF90`** and **`DELAYED_SYNC_NF90`** are activated to avoid synchronization to disk for each output unlimited time dimension records for efficiency. They are only possible on **NetCDF-4/HDF5** output files.
+- **ROMS** supports both NetCDF **NF90** (**`OUT_NETCDF4`**) and **PIO** (**`PIO_LIB`**) libraries which are controlled by the **`inp_lib`** and **`out_lib`** configuration parameters.
+- The history, quicksave, and extracted fields by decimation are saved hourly (**73** records).
+
+| Case  | inp_lib | out_lib | pio_method | File Type     | Compression   | Delayed Sync | Files Size  | Elapsed Time <br> mm:ss | 
+:-------|--------:|--------:|:----------:|---------------|:-------------:|:------------:|:-----------:|:------------------------:
+| 1     | 2, PIO  | 2, PIO  | 3          | netCDF-4      | Yes           |  PIO, NF90   |  26.593 GB  | 36:56                   |
+| 2     | 2, PIO  | 2, PIO  | 3          | netCDF-4      | No            |  PIO, NF90   |  41.163 GB  | 25:36                   |
+| 3     | 2, PIO  | 2, PIO  | 2          | 64-bit offset | N/A           |  N/A         |  38.126 GB  | 28:12                   |
+| 4     | 2, PIO  | 1, NF90 | 2          | netCDF-4      | No            |  N/A, NF90   |  41.163 GB  | 25:47                   |
+| 5     | 2, PIO  | 1, NF90 | 2          | 64-bit offset | N/A           |  N/A         |  40.721 GB  | 25:59          
+       
+- **Case 1:**
+  - **Options:** `DEFLATE`, `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
   - **PIO Parameters:** `inp_lib =` **2**, `out_lib =` **2**, `pio_method =` **3**, `pio_NumIOtasks =` **2**
   - **Compression Parameters:** `shuffle =` **1**, `deflate =` **1**, `deflate_level =` **1**
   - **Elapsed time:** 6:00:23  to  6:36:56  (36 min, 33 sec)
@@ -94,7 +111,29 @@ The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms
     26.593G   total
 ```
 
-- **Case 08:**
+- **Case 2:**
+  - **Options:** `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
+  - **PIO Parameters:** `inp_lib =` **2**, `out_lib =` **2**, `pio_method =` **3**, `pio_NumIOtasks =` **2**
+  - **Compression Parameters:** `shuffle =` **1**, `deflate =` **1**, `deflate_level =` **1**      (no compression, `DEFLATE` is off)
+  - **Elapsed time:** 12:24:36  to  12:50:12  (25 min, 36 sec)
+  - **Profiling:** `CPU Average =` **1523.794 sec**,  `CPU Total =` **18285.524 sec** (12 PETs)
+
+``` d
+     8395341139 Feb 23 12:50 usec6km_roms_fwd_20190827.nc
+      973162965 Feb 23 12:50 usec3km_roms_qck_20190827.nc
+    33296933285 Feb 23 12:50 usec3km_roms_his_20190827.nc
+       29536640 Feb 23 12:50 usec3km_roms_mod_20190827.nc
+      466897660 Feb 23 12:50 usec3km_roms_rst_20190827.nc
+
+    31.755G   usec3km_roms_his_20190827.nc   (PIO,  netCDF-4)
+    29M       usec3km_roms_mod_20190827.nc   (PIO,  netCDF-4)
+    929M      usec3km_roms_qck_20190827.nc   (PIO,  netCDF-4)
+    446M      usec3km_roms_rst_20190827.nc   (PIO,  netCDF-4)
+    8.007G    usec6km_roms_fwd_20190827.nc   (NF20, netCDF-4)
+    41.163G   total
+```
+
+- **Case 3:**
   - **Options:** `DEFLATE`, `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
   - **PIO Parameters:** `inp_lib =` **2**, `out_lib =` **2**, `pio_method =` **2**, `pio_NumIOtasks =` **2**
   - **Compression Parameters:** `shuffle =` **1**, `deflate =` **1**, `deflate_level =` **1**
@@ -116,7 +155,7 @@ The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms
     38.126G   total
 ```
 
-- **Case 09:**
+- **Case 4:**
   - **Options:** `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
   - **PIO Parameters:** `inp_lib = `**2**, `out_lib =` **1**, `pio_method =` **2**, `pio_NumIOtasks =` **2**
   - **Compression Parameters:** `shuffle =` **1**, `deflate =` **1**, `deflate_level =` **1**     (no compression, `DEFLATE` is off)
@@ -137,7 +176,7 @@ The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms
     41.163G   total
 ```
 
-- **Case 10:**
+- **Case 5:**
   - **Options:** `GRID_EXTRACT`, `OUT_DOUBLE`, `PIO_LIB`, `VERIFICATION`
   - **PIO Parameters:** `inp_lib =` **2**, `out_lib =` **1**, `pio_method =` **2**, `pio_NumIOtasks =` **2**
   - **Compression Parameters:** shuffle = 1, deflate = 1, deflate_level = 1     (no compression, `DEFLATE` is off)
@@ -159,24 +198,3 @@ The Nonlinear forward solution for the [USEC 3km](https://github.com/myroms/roms
     40.721G   total
 ```
 
-- **Case 11:**
-  - **Options:** `DELAYED_SYNC_NF90`, `DELAYED_SYNC_PIO`, `GRID_EXTRACT`, `OUT_DOUBLE`, `OUT_NETCDF4`, `PIO_LIB`, `VERIFICATION`
-  - **PIO Parameters:** `inp_lib =` **2**, `out_lib =` **2**, `pio_method =` **3**, `pio_NumIOtasks =` **2**
-  - **Compression Parameters:** `shuffle =` **1**, `deflate =` **1**, `deflate_level =` **1**      (no compression, `DEFLATE` is off)
-  - **Elapsed time:** 12:24:36  to  12:50:12  (25 min, 36 sec)
-  - **Profiling:** `CPU Average =` **1523.794 sec**,  `CPU Total =` **18285.524 sec** (12 PETs)
-
-``` d
-     8395341139 Feb 23 12:50 usec6km_roms_fwd_20190827.nc
-      973162965 Feb 23 12:50 usec3km_roms_qck_20190827.nc
-    33296933285 Feb 23 12:50 usec3km_roms_his_20190827.nc
-       29536640 Feb 23 12:50 usec3km_roms_mod_20190827.nc
-      466897660 Feb 23 12:50 usec3km_roms_rst_20190827.nc
-
-    31.755G   usec3km_roms_his_20190827.nc   (PIO,  netCDF-4)
-    29M       usec3km_roms_mod_20190827.nc   (PIO,  netCDF-4)
-    929M      usec3km_roms_qck_20190827.nc   (PIO,  netCDF-4)
-    446M      usec3km_roms_rst_20190827.nc   (PIO,  netCDF-4)
-    8.007G    usec6km_roms_fwd_20190827.nc   (NF20, netCDF-4)
-    41.163G   total
-```
