@@ -29,9 +29,10 @@
 | **git push origin --delete** <_BranchName_> | Delete a remote branch |
 | **git push -u origin** <_BranchName_> | Push changes to the remote repository (and remember the branch) |
 | **git reset --hard HEAD~1** | Undo last commit |
+| **git restore --source develop** _PathToFile_ | Replace a specific **feature/branch** file with the version from the **develop** branch |
 | **git revert** <_CommitID_> | Revert commit changes |
 | **git rm --cached** _filename_ | Removes file from repository |
-| **git stash** | Store current branch uncommitted temporarily changes to work on another branch |
+| **git stash** | Store current branch uncommitted, temporarily changes, to work on another branch |
 | **git stash apply stash@{1}** |  Like **pop**, but do not remove the state **@{1}** from the stash list |
 | **git stash list** | List stashed modifications |
 | **git stash pop stash@{1}** | Remove stashed state **@{1}** from the stash list and apply it on top of the current branch |
