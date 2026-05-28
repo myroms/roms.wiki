@@ -1,4 +1,5 @@
 * [[Overview]]
+  * [Instructions](Overview#Instructions)
 * [[Configuring and Compiling]]
   * [Configuring GIT](Configuring-and-Compiling#configuring-git)
   * [Configuring ROMS](Configuring-and-Compiling#compiling-roms)
