@@ -1,8 +1,6 @@
 
 # Regional Ocean Modeling System (ROMS)
 
-## Introduction
-
 This official community version of **ROMS** is developed and maintained at Rutgers, The State University of New Jersey, New Brunswick, New Jersey, USA. Currently, this **git** repository contains the following branches:
 
 - **main**: Tagged versions and the latest tagged stable release version of **ROMS**.
