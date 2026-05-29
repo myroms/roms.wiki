@@ -6,17 +6,27 @@ The background-error covariance matrix **B**, which is associated with the contr
 
 Spreading is typically modeled using pseudo-diffusion operators within the spatial correlation space (_e.g._, Weaver and Coutier, 2002; Weaver and Mirouze, 2013; Weaver _et al._, 2016, 2018), where the diffusion coefficient is proportional to the square of the correlation length scale.
 
-$${\delta\eta\over\delta{s}} - \nabla(\kappa\nabla\eta) = 0   \label{1}$$
+$$ {\delta\eta\over\delta{s}} - \nabla(\kappa\nabla\eta) = 0$$
 
-where $s$ represents a dimensionless pseudo-time and $\kappa > 0$ is a diffusion coefficient with dimensions of length squared (Daley, 1992). As discussed by Weaver and Mirouze (2013), explicit solutions of (1) approximate Gaussian correlation functions, while implicit solutions represent a wider class of correlation functions given by (1) for which a Gaussian can be considered as the asymptotic
+where $s$ represents a dimensionless pseudo-time and $\kappa > 0$ is a diffusion coefficient with dimensions of length squared (Daley, 1992). As discussed by Weaver and Mirouze (2013), explicit solutions approximate Gaussian correlation functions, while implicit solutions represent a wider class of Matérn correlation functions, given by 
 
-The background-error covariance matrix (B) can be represented using either a multiscale or a monoscale approach. In the multiscale formulation, B is expressed as a linear combination of distinct spatial scales, ranging from large to small. This approach enables the representation of both broad structures and fine-scale features, while reducing scale aliasing in the data assimilation cost function (Weaver et al., 2016). In contrast, the monoscale formulation employs a single scale.
+$$ C_{d}(r) = {{2^{1-\nu}}\over{\Gamma(\nu)}} {\left({{r}\over{L}}\right)^{\nu}} {K_{\nu}} \left({{r}\over{L}}\right) $$
+
+where $L$ is a scale parameter, $\Gamma(\nu)$ is a gamma function, $K_{\nu}$ is the modified Bessel function of the
+2nd kind of order $\nu$, and $r$ is the distance between two points.  The discretized implicit diffusion equation after $M$ iterations can be written as
+
+$$ {\eta(x,y,0)} = {{\left( 1 - \nabla\kappa\nabla\right)}^{M}} {\eta(x,y,M)} $$
+
+Their solutions are related to the Matérn function by $M = \nu + d/2$, where $d$ represents the spatial dimension, with $d=2$ in the 2D case and $\kappa = {L^2}$.  It is usual to use the Daley (1992) length scale, $D = {\left( -d /{\nabla^2} {C_d} {|_{r=0}}\right) ^{1/2}}$, to characterize the scale of the correlation function. For **isotropic** correlation functions (_i.e._, $\kappa$ constant), ${D^2} = (2M-d-2)\kappa$ provides the link between the Daley length scale and the scale factor $L = {\kappa^{1/2}}$.  For **anisotropic** correlations, $\boldsymbol{\kappa}$ is a diffusion tensor. In this case, a Daley tensor $\boldsymbol{D}$ is introduced where $\boldsymbol{D} = (2M-d-2) \boldsymbol{\kappa}$ and the elements of $\boldsymbol{D}$ are squared length scales. For 2D correlation functions, $M$ must be even as implemented in **ROMS** and $M > 2$ because of squared-root convolutions that iterate for only $M/2$ steps. For $M\geq 10$, the correlation function is essentially Gaussian (asymptotic limit) and corresponds to the explicit solution of the diffusion equation, which is the current default model for **B** in **ROMS**.
+
+The background-error covariance matrix, **B**, can be represented using either a multi-scale or a mono-scale approach. In the multi-scale formulation, **B** is expressed as a linear combination of distinct spatial scales, ranging from large to small. This approach enables the representation of both broad structures and fine-scale features, while reducing scale aliasing in the data assimilation cost function (Weaver et al., 2016). In contrast, the mono-scale formulation employs a single scale.
 
 The multiscale approach uses an implicit horizontal pseudo-diffusion operator implemented via Conjugate Gradient (CG) and Chebyshev Iterations (CI). Conversely, the monoscale default method employs an explicit horizontal algorithm. Error correlations are considered separable in the horizontal and vertical directions. The vertical diffusion operator remains implicit in both the monoscale and multiscale approaches.
 
-The multiscale concept, expressed as B = SUM(Wi*Bi), is a weighted sum of B values across various scales. Typically, two to four different scales are combined in practical applications. The weight coefficients Wi are constrained to sum to unity. The resulting correlation functions belong to the Matern-class family, which accommodates complex functional shapes.
+The multiscale concept, expressed as $\boldsymbol{B = \sum_{i} {W_i} {B_i}}$, is a weighted sum of **B** values across various scales. Typically, two to four different scales are combined in practical applications. The weight coefficients are constrained to sum to unity,
+$\boldsymbol{\sum_{i} {W_i}= 1}$.
 
-Horizontally spatially varying correlation length scales for the K-diffusion coefficient are permitted. A horizontal map of isotropic or anisotropic correlations can be specified and is read from an input NetCDF file. For computational efficiency, these correlations require an implicit diffusion CG/CI solver.
+Horizontally spatially varying correlation length scales for the $\kappa$-diffusion coefficient are permitted. A horizontal map of isotropic or anisotropic correlations can be specified and is read from an input NetCDF file. For computational efficiency, these correlations require an implicit diffusion CG/CI solver.
 
 **References:**
 
