@@ -2,37 +2,48 @@
 
 ## Background-Error Covariance Modeling
 
-The background-error covariance matrix **B**, which is associated with the control vector in data assimilation, is computationally prohibitive to calculate and store. Nevertheless, direct access to the full matrix is not required, as its spreading and smoothing effects can be accurately simulated using spatial convolution operators.
+The background-error covariance matrix **B**, which is associated with the control vector in data assimilation, is computationally prohibitive to calculate and store. Nevertheless, direct access to the full matrix is not required, as its spreading and smoothing effects can be accurately simulated using spatial convolution operators. In **ROMS**, the **B** matrix is factorized following Weaver and Courtier (2001) as:
 
-Spreading is typically modeled using pseudo-diffusion operators within the spatial correlation space (_e.g._, Weaver and Coutier, 2002; Weaver and Mirouze, 2013; Weaver _et al._, 2016, 2018), where the diffusion coefficient is proportional to the square of the correlation length scale.
+$$ \boldsymbol{B = K_{b} \Sigma C \Sigma{^T} {K_{b}}^{T}} $$
+
+where $\boldsymbol{K_b}$ describes the balanced components of the background error, $\boldsymbol{\Sigma}$ is the standard deviation diagonal matrix, and $\boldsymbol{C}$ is the correlation matrix.
+
+Spreading is typically modeled using pseudo-diffusion operators in the spatial correlation space, as described by Weaver and Coutier (2001), Weaver and Mirouze (2013), and Weaver _et al._ (2016, 2018), where the diffusion coefficient, $\kappa$, is proportional to the square of the correlation length scale, $L^2$, according to:
 
 $$ {\delta\eta\over\delta{s}} - \nabla(\kappa\nabla\eta) = 0$$
 
-where $s$ represents a dimensionless pseudo-time and $\kappa > 0$ is a diffusion coefficient with dimensions of length squared (Daley, 1992). As discussed by Weaver and Mirouze (2013), explicit solutions approximate Gaussian correlation functions, while implicit solutions represent a wider class of Matérn correlation functions, given by 
+where $s$ represents a dimensionless pseudo-time and $\kappa > 0$ is a diffusion coefficient with dimensions of length squared (Daley, 1992). As discussed by Weaver and Mirouze (2013), **explicit** solutions approximate Gaussian correlation functions, while **implicit** solutions represent a wider class of Matérn correlation functions, given by 
 
 $$ C_{d}(r) = {{2^{1-\nu}}\over{\Gamma(\nu)}} {\left({{r}\over{L}}\right)^{\nu}} {K_{\nu}} \left({{r}\over{L}}\right) $$
 
 where $L$ is a scale parameter, $\Gamma(\nu)$ is a gamma function, $K_{\nu}$ is the modified Bessel function of the
-2nd kind of order $\nu$, and $r$ is the distance between two points.  The discretized implicit diffusion equation after $M$ iterations can be written as
+2nd kind of order $\nu$, and $r$ is the distance between two points.  The discretized **implicit** diffusion equation after $M$ iterations can be written as
 
 $$ {\eta(x,y,0)} = {{\left( 1 - \nabla\kappa\nabla\right)}^{M}} {\eta(x,y,M)} $$
 
-Their solutions are related to the Matérn function by $M = \nu + d/2$, where $d$ represents the spatial dimension, with $d=2$ in the 2D case and $\kappa = {L^2}$.  It is usual to use the Daley (1992) length scale, $D = {\left( -d /{\nabla^2} {C_d} {|_{r=0}}\right) ^{1/2}}$, to characterize the scale of the correlation function. For **isotropic** correlation functions (_i.e._, $\kappa$ constant), ${D^2} = (2M-d-2)\kappa$ provides the link between the Daley length scale and the scale factor $L = {\kappa^{1/2}}$.  For **anisotropic** correlations, $\boldsymbol{\kappa}$ is a diffusion tensor. In this case, a Daley tensor $\boldsymbol{D}$ is introduced where $\boldsymbol{D} = (2M-d-2) \boldsymbol{\kappa}$ and the elements of $\boldsymbol{D}$ are squared length scales. For 2D correlation functions, $M$ must be even as implemented in **ROMS** and $M > 2$ because of squared-root convolutions that iterate for only $M/2$ steps. For $M\geq 10$, the correlation function is essentially Gaussian (asymptotic limit) and corresponds to the explicit solution of the diffusion equation, which is the current default model for **B** in **ROMS**.
+Their solutions are related to the Matérn function by $M = \nu + d/2$, where $d$ represents the spatial dimension, with $d=2$ in the 2D case and $\kappa = {L^2}$.  It is usual to use the Daley (1992) length scale, $D = {\left( -d /{\nabla^2} {C_d} {|_{r=0}}\right) ^{1/2}}$, to characterize the scale of the correlation function. For **isotropic** correlation functions (_i.e._, $\kappa$ constant), ${D^2} = (2M-d-2)\kappa$ provides the link between the Daley length scale and the scale factor $L = {\kappa^{1/2}}$.  For **anisotropic** correlations, $\boldsymbol{\kappa}$ is a diffusion tensor. In this case, a Daley tensor $\boldsymbol{D}$ is introduced where $\boldsymbol{D} = (2M-d-2) \boldsymbol{\kappa}$ and the elements of $\boldsymbol{D}$ are squared length scales.
 
-The background-error covariance matrix, **B**, can be represented using either a multi-scale or a mono-scale approach. In the multi-scale formulation, **B** is expressed as a linear combination of distinct spatial scales, ranging from large to small. This approach enables the representation of both broad structures and fine-scale features, while reducing scale aliasing in the data assimilation cost function (Weaver et al., 2016). In contrast, the mono-scale formulation employs a single scale.
+A square root factorization of the correlation matrix $\boldsymbol{C}$ is used to ensure symmetry in the presence of rounding errors,
 
-The multiscale approach uses an implicit horizontal pseudo-diffusion operator implemented via Conjugate Gradient (CG) and Chebyshev Iterations (CI). Conversely, the monoscale default method employs an explicit horizontal algorithm. Error correlations are considered separable in the horizontal and vertical directions. The vertical diffusion operator remains implicit in both the monoscale and multiscale approaches.
+$$ \boldsymbol{ C = \Lambda {L^{1/2}} {W^{-1}} {L^{T/2}} \Lambda } $$
 
-The multiscale concept, expressed as $\boldsymbol{B = \sum_{i} {W_i} {B_i}}$, is a weighted sum of **B** values across various scales. Typically, two to four different scales are combined in practical applications. The weight coefficients are constrained to sum to unity,
-$\boldsymbol{\sum_{i} {W_i}= 1}$.
+where $\boldsymbol{\Lambda}$ is a diagonal matrix of the normalization factors to warrant that $\boldsymbol{C}$ ranges $\pm 1$, $\boldsymbol{L}$ represents the action of the matrix obtained by solving the linearized diffusion operator, and $\boldsymbol{W}$ is a diagonal matrix representing the grid cell area or volume. Therefore, for 2D correlation functions in **ROMS**, $M$ must be even and $M > 2$ because of square-root convolutions that iterate for only half $M$ steps in the tangent linear $\boldsymbol{L^{1/2}}$ and adjoint $\boldsymbol{L^{T/2}}$ diffusion operators. Note that for $M\geq 10$, the correlation function is essentially Gaussian (asymptotic limit) and corresponds to the **explicit** solution of the diffusion equation, which is the current default model for **B** in **ROMS**.
 
-Horizontally spatially varying correlation length scales for the $\kappa$-diffusion coefficient are permitted. A horizontal map of isotropic or anisotropic correlations can be specified and is read from an input NetCDF file. For computational efficiency, these correlations require an implicit diffusion CG/CI solver.
+In **ROMS**, **B** can be represented using either a multi-scale or a mono-scale approach. In the multi-scale formulation, **B** is expressed as a linear combination of distinct spatial scales, ranging from large to small. This approach enables the representation of both broad structures and fine-scale features, while reducing scale aliasing in the data assimilation cost function (Weaver et al., 2016). In contrast, the mono-scale formulation employs a single scale. The multi-scale approach uses an implicit horizontal pseudo-diffusion operator implemented via Conjugate Gradient (CG) and Chebyshev Iterations (CI). Conversely, the mono-scale default method employs an explicit horizontal algorithm. Error correlations are considered separable in the horizontal and vertical directions. The vertical diffusion operator remains implicit in both the mono-scale and multi-scale approaches. The multi-scale algorithm is activated with option **MULTI_SCALE_B**.
 
-**References:**
+The multi-scale concept, expressed as $\boldsymbol{B = \sum_{i}^{ns} {W_i} {B_i}}$, is a weighted sum of **B** values across various ${ns}$ scales. Typically, two or more different scales are combined in practical applications. The weight coefficients are constrained to sum to unity, $\boldsymbol{\sum_{i}^{ns} {W_i}= 1}$.
 
-- Weaver, A. and P. Courtier, 2001: Correlation modeling on the sphere using a generalized diffusion equation, _Q.J.R. Meteorol. Soc._, **127**, 1815-1846, doi:10.1002/qj.49712757518.                !
+One of the advantages of the implicit, horizontal multi-scale operator is that it allows spatially varying correlation length scales for the $\kappa$-diffusion coefficient to be permitted. A horizontal map of isotropic or anisotropic correlations can be specified and is read from an input NetCDF file when the option **NONUNIFORM_SCALES** is activated.
 
-- Weaver, A.T., J. Tshimanga, and A. Piacentini, 2016: Correlation operators based on an implicitly formulated diffusion equation solved with the Chebyshev iteration, _Q.J.R. Meteorol. Soc._, **142**, 455-471, doi:10.1002/qj.2664.                              !
+<u>**References**</u>:
+
+- Weaver, A. and P. Courtier, 2001: Correlation modeling on the sphere using a generalized diffusion equation, _Q.J.R. Meteorol. Soc._, **127**, 1815-1846, [doi:10.1002/qj.49712757518](https://doi.org/10.1002/qj.49712757518).
+
+- Weaver, A.T. and I. Mirouze, 2013: On the diffusion equation and its application to isotropic and anisotropic correlation modeling in variational assimilation, _Q. J. R. Meteorol. Soc._, **139,** 242-260, [doi:10.1002/qj.1955](https://doi.org/10.1002/qj.1955).
+
+- Weaver, A.T., Tshimanga, J., and A. Piacentini, 2016: Correlation operators based on an implicitly formulated diffusion equation solved with the Chebyshev iteration, _Q. J. R. Meteorol. Soc._, **142**, 455-471, [doi: 10.1002/qj.2664](https://doi.org/10.1002/qj.2664).
+
+- Weaver, A.T., Gürol, S., Tshimanga, J., Chrust, M., and A. Piacentini, 2018: "Time"-parallel diffusion-based correlation operators, _Q. J. R. Meteorol. Soc._, **144**, 2067-2088, [doi: 10.1002/qj.3302](https://doi.org/10.1002/qj.3302).
 
 ---
 
