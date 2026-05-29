@@ -14,7 +14,7 @@
   * [Estuarine Carbon Biogeochemistry (ECB)](ROMS-Kernels#estuarine-carbon-biogeochemistry-model)
   * [Vegetation](ROMS-Kernels#vegetation-model)
 * [ROMS 4D-Var Data Assimilation](ROMS-4DVAR-Data-Assimilation)
-  * [Background-Error Covariance Modeling](ROMS-4DVAR-Data-Assimilation#background-error-covariance-modeling)
+  * [Background-Error Covariance](ROMS-4DVAR-Data-Assimilation#background-error-covariance-modeling)
   * [Split Mixed-Resolution](ROMS-4DVAR-Data-Assimilation#split-mixed-resolution-4d-var)
   * [Incremental Analysis Update (IAU)](ROMS-4DVAR-Data-Assimilation#incremental-analysis-update)
   * [Modeling Background Standard Deviation](ROMS-4DVAR-Data-Assimilation#modeling-background-standard-deviation)
