@@ -35,6 +35,38 @@ The multi-scale concept, represented as $\boldsymbol{B = \sum_{i}^{ns} {W_i} {B_
 
 An advantage of the implicit, horizontal multi-scale operator is its ability to accommodate spatially varying correlation length scales for the $\kappa$-diffusion coefficient tensor. A horizontal map of isotropic or anisotropic correlations can be specified and imported from an input NetCDF file when the **NONUNIFORM_SCALES** option is activated.
 
+The figure below shows a map of the first baroclinic Rossby radius for the **WC13** application, with a minimum value of 30 km determined by the grid resolution. The spatially varying Rossby radius serves as the horizontally varying correlation scales.
+
+<p align="center">
+  <img width=50% height=50% alt="temp_Bcorr_RR" src="https://github.com/user-attachments/assets/c72c774e-9b92-4fd7-ac24-ec342c3c9971" />
+</p>
+
+For details on computing the $\boldsymbol{\Lambda}$ normalization factors used to model the background-error covariance matrix, please refer to the [WC13 Unit Test example](https://github.com/myroms/roms_test/tree/main/WC13/Normalization). Calculating $\boldsymbol{\Lambda}$ is computationally intensive, but these factors remain constant for a fixed application grid and specified correlation scales for each data assimilation control variable. Therefore, they can be precomputed and stored in NetCDF files. We recommend computing these coefficients separately from the **4D-Var** application, as computational costs increase with grid size.
+
+We evaluated and compared the **ROMS** background-error covariance matrix, both mono-scale and multi-scale operators, in the **WC13** application using four configuration cases defined by horizontal correlation length scale distributions:
+
+* **Case 0:** Default isotropic and uniform correlation in both the **x**- and **y**-directions (parameters specified in **`s4dvar.in`**).
+* **Case 1:** Isotropic correlation with a spatially varying Rossby radius, equal in both **x**- and **y**-directions (correlation file: **`wc13_Bcorr_xy.nc`**).
+* **Case 2:** Anisotropic correlation with a spatially varying Rossby radius in the **x**-direction and a constant **30** km in the **y**-direction (correlation file: **`wc13_Bcorr_x.nc`**).
+* **Case 3:** Anisotropic correlation with a spatially varying Rossby radius in the **y**-direction and a constant **30** km in the **x**-direction (correlation file: **`wc13_Bcorr_y.nc`**).
+
+Below you will find maps of the **4D-Var** increments for free surface (m), surface u-momentum (m/s), surface v-momentum (m/s), surface temperature (Celsius), and surface salinity.
+
+| Case 0               | Case 1           | Case 2           |  Case 3            |
+:---------------------:|:----------------:|:----------------:|:-------------------:
+|<img width="400" alt="zeta_default" src="https://github.com/user-attachments/assets/aae6772b-7f9e-419b-850c-e16c3c5b8bbe" > | <img width="400" alt="zeta_xy_multi" src="https://github.com/user-attachments/assets/9694d32d-6631-415e-9f8b-fca6625eb0af" > | <img width="400" alt="zeta_x_multi" src="https://github.com/user-attachments/assets/be47c221-2f36-4cc0-b7a0-ef71ffd22917" > | <img width="400" alt="zeta_y_multi" src="https://github.com/user-attachments/assets/0b4b8a67-331e-415d-a45c-82fdbd169dbe" > |
+|<img width="400" alt="u_default_sur" src="https://github.com/user-attachments/assets/8265af70-c8aa-47cd-928f-a45e9e1d5503" > | <img width="400" alt="u_xy_multi_sur" src="https://github.com/user-attachments/assets/5659dd6f-ea0d-4a61-9cb7-f13a30313711" > | <img width="400" alt="u_x_multi_sur" src="https://github.com/user-attachments/assets/21cb9b62-9efe-485b-97e9-6b671ed65e3c" > | <img width="400" alt="u_y_multi_100m" src="https://github.com/user-attachments/assets/24bc2b4a-2562-45f9-92c2-88e63ed3a794" > |
+|<img width="400" alt="v_default_sur" src="https://github.com/user-attachments/assets/377ce271-4037-4e53-974c-9f2cfc67d027" > | <img width="400" alt="v_xy_multi_sur" src="https://github.com/user-attachments/assets/6d52a81d-cd83-408e-9b10-8e2f1750b1a9" > | <img width="400" alt="v_x_multi_sur" src="https://github.com/user-attachments/assets/f2161b6a-78af-4a7f-a9b3-5e07610c0348" > | <img width="400" alt="v_y_multi_sur" src="https://github.com/user-attachments/assets/a3183fc5-0fd3-4442-8119-13814344fe86" > |
+|<img width="400" alt="temp_default_sur" src="https://github.com/user-attachments/assets/780a2a09-53ec-40c6-8e64-5b8eb48c5088" > | <img width="400" alt="temp_xy_multi_sur" src="https://github.com/user-attachments/assets/2c3b27cc-97c9-4def-855a-56923146d3d6" > | <img width="400"  alt="temp_x_multi_sur" src="https://github.com/user-attachments/assets/f0c4da6c-4481-42dc-8853-bbe295b286aa" > | <img width="400" alt="temp_y_multi_sur" src="https://github.com/user-attachments/assets/fd940364-29bb-4fca-9f4c-cfdb61c25ce7" > |
+|<img width="400" alt="salt_default_sur" src="https://github.com/user-attachments/assets/993caa7d-17db-4273-8ade-40a5f1b1e35e" > | <img width="400" alt="salt_xy_multi_sur" src="https://github.com/user-attachments/assets/d75ac264-727d-45b4-aead-f3dfd31fca9a" > | <img width="400"  alt="salt_x_multi_sur" src="https://github.com/user-attachments/assets/8db30dd9-63c7-44b1-9234-9392bbf76fbe" > | <img width="400" alt="salt_y_multi_sur" src="https://github.com/user-attachments/assets/0692456f-a5d5-45b3-99f4-b559060eb4ac" > |
+
+The default **Case 0** cost function is compared with all three Cases run using the implicit multi-scale operators. The **4D-Var** convergence is very similar for all cases. There are differences in the final $J_{NL}$ value.
+
+| Case 1           | Case 2           |  Case 3         | 
+:-----------------:|:----------------:|:----------------:
+|<img width="400" alt="CostFunction_DandXY" src="https://github.com/user-attachments/assets/074aabec-19a5-4877-91b8-1e1fcf5c0a7c" > | <img width="400" alt="CostFunction_DandX" src="https://github.com/user-attachments/assets/3f6702d0-2bdd-4203-be73-6bf993e24d0b" > | <img width="400" alt="CostFunction_DandY" src="https://github.com/user-attachments/assets/66711340-c981-460b-a7f1-22166b8802b6" > |
+
+
 <u>**References**</u>:
 
 - Weaver, A. and P. Courtier, 2001: Correlation modeling on the sphere using a generalized diffusion equation, _Q.J.R. Meteorol. Soc._, **127**, 1815-1846, [doi:10.1002/qj.49712757518](https://doi.org/10.1002/qj.49712757518).
