@@ -38,7 +38,9 @@ An advantage of the implicit, horizontal multi-scale operator is its ability to 
 The figure below shows a map of the first baroclinic Rossby radius for the **WC13** application, with a minimum value of 30 km determined by the grid resolution. The spatially varying Rossby radius serves as the horizontally varying correlation scales.
 
 <p align="center">
+<a href="https://github.com/user-attachments/assets/c72c774e-9b92-4fd7-ac24-ec342c3c9971">
   <img width=50% height=50% alt="temp_Bcorr_RR" src="https://github.com/user-attachments/assets/c72c774e-9b92-4fd7-ac24-ec342c3c9971" />
+</a>
 </p>
 
 For details on computing the $\boldsymbol{\Lambda}$ normalization factors used to model the background-error covariance matrix, please refer to the [WC13 Unit Test example](https://github.com/myroms/roms_test/tree/main/WC13/Normalization). Calculating $\boldsymbol{\Lambda}$ is computationally intensive, but these factors remain constant for a fixed application grid and specified correlation scales for each data assimilation control variable. Therefore, they can be precomputed and stored in NetCDF files. We recommend computing these coefficients separately from the **4D-Var** application, as computational costs increase with grid size.
@@ -64,7 +66,7 @@ The default **Case 0** cost function is compared with all three Cases run using 
 
 | Case 1           | Case 2           |  Case 3         | 
 :-----------------:|:----------------:|:----------------:
-|<img width="400" alt="CostFunction_DandXY" src="https://github.com/user-attachments/assets/074aabec-19a5-4877-91b8-1e1fcf5c0a7c" > | <img width="400" alt="CostFunction_DandX" src="https://github.com/user-attachments/assets/3f6702d0-2bdd-4203-be73-6bf993e24d0b" > | <img width="400" alt="CostFunction_DandY" src="https://github.com/user-attachments/assets/66711340-c981-460b-a7f1-22166b8802b6" > |
+|<a href="https://github.com/user-attachments/assets/074aabec-19a5-4877-91b8-1e1fcf5c0a7c"><img width="400" alt="CostFunction_DandXY" src="https://github.com/user-attachments/assets/074aabec-19a5-4877-91b8-1e1fcf5c0a7c" ></a> | <a href="https://github.com/user-attachments/assets/3f6702d0-2bdd-4203-be73-6bf993e24d0b"><img width="400" alt="CostFunction_DandX" src="https://github.com/user-attachments/assets/3f6702d0-2bdd-4203-be73-6bf993e24d0b" ></a> | <a href="https://github.com/user-attachments/assets/66711340-c981-460b-a7f1-22166b8802b6"><img width="400" alt="CostFunction_DandY" src="https://github.com/user-attachments/assets/66711340-c981-460b-a7f1-22166b8802b6" ></a> |
 
 
 <u>**References**</u>:
