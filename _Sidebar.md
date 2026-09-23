@@ -18,6 +18,8 @@
   * [Split Mixed-Resolution](ROMS-4DVAR-Data-Assimilation#split-mixed-resolution-4d-var)
   * [Incremental Analysis Update (IAU)](ROMS-4DVAR-Data-Assimilation#incremental-analysis-update)
   * [Modeling Background Standard Deviation](ROMS-4DVAR-Data-Assimilation#modeling-background-standard-deviation)
+* [ROMS Observation Operators](ROMS-Observation-Operators)
+  * [Introduction](ROMS-Observation-Operators#Introduction)
 * [ROMS Parallel I/O](ROMS-Parallel-IO)
   * [Introduction](ROMS-Parallel-IO#introduction)
   * [PIO Library](ROMS-Parallel-IO#pio-library)
