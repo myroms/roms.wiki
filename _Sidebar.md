@@ -20,6 +20,7 @@
   * [Modeling Background Standard Deviation](ROMS-4DVAR-Data-Assimilation#modeling-background-standard-deviation)
 * [ROMS Observation Operators](ROMS-Observation-Operators)
   * [Introduction](ROMS-Observation-Operators#Introduction)
+  * [IODA Observations](ROMS-Observation-Operators#IODA-Observations)
 * [ROMS Parallel I/O](ROMS-Parallel-IO)
   * [Introduction](ROMS-Parallel-IO#introduction)
   * [PIO Library](ROMS-Parallel-IO#pio-library)
