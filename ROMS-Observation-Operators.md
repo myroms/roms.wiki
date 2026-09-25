@@ -2,12 +2,12 @@
 
 ## Introduction
 
-The native **ROMS 4D-Var** observation file and **H(x)** operators have been refactored to use multiple hierarchical **IODA-type** enhanced **NetCDF-4** files with first-level grouping. The main objective is to create **IODA** observation files that can be utilized in both the **native ROMS 4D-Var** drivers and any **ROMS-JEDI** data assimilation algorithm. The data assimilation output is also stored in **IODA** files, organized into new groups for diagnostics and post-processing. Unlike the classic **native ROMS NetCDF** files, the input **IODA** files remain unmodified during data assimilation. Eventually, the single **native ROMS 4D-Var** file will be deprecated.
+The native **ROMS 4D-Var** observation file and **H(x)** operators have been refactored to use multiple hierarchical **IODA-type** enhanced **NetCDF-4** files with first-level grouping. The main objective is to create **IODA** observation files that can be utilized in both the **native ROMS 4D-Var** drivers and any **ROMS-JEDI** data assimilation algorithm. The data assimilation output is also stored in **IODA** files, organized into new groups for diagnostics and post-processing. Unlike the classic **native ROMS NetCDF** files, the input **IODA** files remain unmodified during data assimilation.
 
 > [!IMPORTANT]
 > Please use the C-preprocessing option **`IODA_OBS`** to active using multiple **IODA** observation files and associated **H(x)** operators. C-preprocessing removes the legacy, native, single classic **ROMS-4DVAR NetCDF** file processing. It is obsolete, but we keep it for backward compatibility.
 
-The strategy is to have one or more **IODA** files for each variable in the control vector, such as **SSH**, **SST**, **SSS**, **HF radar** velocities, **temperature**, and **salinity**, as individual files in a particular data assimilation cycle. A file can include multiple variables that represent vectors (**u**- and **v**-momentum) and spectral data with specified coordinates (**longitude**, **latitude**, **depth**, and **time**). It may also contain multiple scalar variables at precise locations, such as temperature (**T**) and salinity (**S**) profiles, or biological profiles for various ecosystem state variables. Additionally, secondary variables may be included to compute a control variable using an elaborate operator. This setup provides significant flexibility to apply time-averaged and/or area-averaged **H(x)** operators to individual observation streams, including altimetry data (**SWAP**), microwave **SST**, satellite-derived **SSS** (**SMAP**, **SMOS**), and HF radar velocity (**CODAR**).
+The strategy is to have one or more **IODA** files for each variable in the control vector, such as **SSH**, **SST**, **SSS**, **HF radar** velocities, **temperature**, and **salinity**, as individual files in a particular data assimilation cycle. An **IODA** file could include multiple variables that represent vectors (**u**- and **v**-momentum) and spectral data with specified coordinates (**longitude**, **latitude**, **depth**, and **time**). It may also contain multiple scalar variables at precise locations, such as temperature (**T**) and salinity (**S**) profiles, or biological profiles for various ecosystem state variables. Additionally, secondary variables may be included to compute a control variable using an elaborate operator. This setup provides significant flexibility to apply time-averaged and/or area-averaged **H(x)** operators to individual observation streams, including altimetry data (**SWAP**), microwave **SST**, satellite-derived **SSS** (**SMAP**, **SMOS**), and HF radar velocity (**CODAR**).
 
 | Altimetry ADT    | SMAP Satellite SSS  | HF-Radar Velocity |
 :-----------------:|:--------------:|:---------------:
@@ -21,9 +21,11 @@ Different groups within an **IODA** file can contain variables with the same nam
 
 ---
 
-In **IODA**, an enhanced **NetCDF-4 file**, consists of several components, including: **`dimensions`**, **`dimension variables`**, **`global attributes`**, **`groups`**,  and **`group variables`**:
+In **IODA**, an enhanced **NetCDF-4 file** with extension **`.nc4`**, consists of several components, including: **`dimensions`**, **`dimension variables`**, **`global attributes`**, **`groups`**,  and **`group variables`**:
 
 ``` c
+netcdf app_obs_xxx_yyyymmdd.nc4 {
+
 dimensions:
 	Location = 10332 ;
 	nvars = 2 ;
@@ -54,6 +56,12 @@ group: PreQC {
   variables:
     ...
   } // group PreQC
+
+group: ??? {
+  variables:
+    ...
+  } // group ???
+
 }
 ```
 The **MetaData** Group contains variables that describe each observation's multidimensional coordinates and other characteristics. This group is the top level of the hierarchical structure in the **IODA** file. Additional variables provide unique functionality in native **ROMS 4D-Var** and **ROMS-JEDI** applications without affecting compatibility with the general **JEDI** building blocks.
@@ -70,7 +78,7 @@ The **MetaData** Group contains variables that describe each observation's multi
 | **dateTimeAverageBegin** | native **ROMS** | Observation **start** of **time-averaged** window (seconds since reference date-time) |  
 | **dateTimeAverageEnd**   | native **ROMS** | Observation **end** of **time-averaged** window (seconds since reference date-time) | 
 | **provenance**           | native **ROMS** | Observation **origin** identifier (integer) |
-| **spatialAverage**       | native **ROMS** | Half-length of **spatial-averaged** filter scale for **H(x)** computation |
+| **spatialAverage**       | native **ROMS** | Observation **spatial-averaged** radius for **H(x)** operator |
 | **stateID**              | native **ROMS** | Internal **ROMS** state vector variable indentifier associtated with observation (integer)|
 | **surveyIndex**          | native **ROMS** | Observation **survey time** indices (integer) as they appear in **dateTime** |
 | **surveyTime**           | native **ROMS** | Observation **survey time** (seconds since reference date-time) |
@@ -156,7 +164,8 @@ group: MetaData {
 > - The data uses **single** precision (**`float`**), so there's no need for **double** precision since the observations aren't measured with that accuracy. As a result, the files will be significantly smaller.
 > - Time is measured in **seconds** from the reference date. It is an **`integer`** (**int64**, see variables **dateTime**, **dateTimeAverageBegin**,  **dateTimeAverageEnd** and **surveyTime** above). You don't need to store **time** data as **double** precision, and using integers avoids **rounding errors**. The timestep in **ROMS** data assimilation is not in microseconds anyway. As a result, the file will be smaller and easier to transfer.
 > - **ROMS** allows multiple **time** references. I haven't seen any benefit in using, for example, **days since 2006-01-01 00:00:00**, as we have done with our **USEC** or **ECCOFS** applications. It is prone to many rounding errors. We could use seconds from the start of the simulation year or, better yet, seconds since the data-assimilation **cycle** date to create smaller files and improve compression. It doesn't matter which reference date we choose for the observation files. **ROMS** will set it correctly!
-> - Repetitive observations should have their **provenance** multiplied by **-1** so we can quickly identify them during processing. Usually, we use repetitive altimetry data that is added at different times but with different (larger) observation errors.
+> - Usually the **IODA** filenames are in the form:  **`PREFIX_SOURCE_YYYYMMDD.nc4`**, where the **PREFIX** is an identifier for the application like **`eccofs3km_obs`**, **`usec6km_obs`**, **`wc13_obs`**, and so on. The **SOURCE** is a keyword for the observation type, such as **`adt`**, **`sst`**, **`sss`**, **`temp`**, **`salt`**, **`uv_codar`**, and many other observation labels. We recommend enhancing the **SOURCE** label with time- and area-averaged attributes, such as **`adt_time18_area60`** for 18-hour and 60 km averaging. Finally, **YYYYMMDD** is the start of the data assimilation cycle using **ISO 8601** guidelines for representing calendar dates (four-digit year, two-digit month, and two-digit day).
+> - Repetitive observations should have their **provenance** multiplied by **-1** so we can quickly identify them during processing. Usually, we use repetitive altimetry data that is added at different times but with different (larger) observation errors. This strategy has been deprecated and replaced with time- and area-averaging **H(x)** operators.
 > - If the variables **dateTimeAverageBegin** and **dateTimeAverageEnd** are present in the **MetaData** Group, **ROMS** will apply the time-averaged **H(x)** operator for each observation location in space and time coordinates.
 > - If the variable **spatialAverage** is present in the **MetaData** Group, **ROMS** will apply the area-averaged **H(x)** operator for each observation location in space and time coordinates. It is restricted to surface observations such as **ADT**, **SST**, **SSS**, and **HF-Radar** velocity.
 > - The idea is to **store** observation data in a container with user-defined divisions. For example, we could have containers for **annual** observations. Then, we can create a script that extracts and generates the necessary **IODA** files for a specific data assimilation cycle. The user decides whether to save the **IODA** files. The user or the operational environment determines these protocols.
@@ -193,9 +202,10 @@ or ↕️ **both files**) in the native **ROMS 4D-Var** and **ROMS-JEDI** data a
 
 ---
 
-Below is an example of an **input** **HF-Radar** velocity observations **IODA** file designed for the **native ROMS 4D-Var**. This file includes. The CODAR velocities are located at a depth = -2 m and at **RHO**-points, the grid cell center. Its vector components are in the geographical EAST and North directions. The new **ROMS H(x)** operators will interpolate the model to a depth of **-2** m and apply the required variable changes for staggered C-grid locations and rotation to curvilinear coordinates.
+Below is an example of an **input** **HF-Radar** velocity observations **IODA** file designed for the **native ROMS 4D-Var**. This file includes. The CODAR velocities are located at a depth of -2 m and at **RHO**-points (the grid cell center). Its vector components are in the geographical EAST and North directions. The new **ROMS H(x)** operators will interpolate the model to a depth of **-2** m and apply the required variable changes for staggered C-grid locations and rotation to curvilinear coordinates.
 
 ``` c
+usec6km_obs_uv_codar_20190830.nc4 {
 dimensions:
 	Location = 10332 ;
 	nvars = 2 ;
@@ -319,9 +329,11 @@ group: PreQC {
 }
 ```
 
+> [!CAUTION]
+> In **IODA**, the observation error is represented by its **standard deviation** and has the same units as the **observation value**. Contrarily, in the legacy **native ROMS 4D-Var** file, the **observation error** is expressed as **variance** with squared units.
 ---
 
-The table below displays the names of **native ROMS 4D-Var** and **ROMS-JEDI** observations in input and output **IODA** files and their relationship to the **ROMS** control vector. In ROMS-JEDI, these variables are defined in **`obsop_name_map.yaml`**.
+The table below displays the names of **native ROMS 4D-Var** and **ROMS-JEDI** observations in input and output **IODA** files and their relationship to the **ROMS** control vector. In **ROMS-JEDI**, these variables are defined in **`obsop_name_map.yaml`**.
 
 | Short Name  | State ID  | Standard Name                  | IODA Variable Name | 
 |-------------|:---------:|--------------------------------|--------------------|
@@ -333,7 +345,7 @@ The table below displays the names of **native ROMS 4D-Var** and **ROMS-JEDI** o
 | sss, SSS    | 7, 70     | sea_surface_salinity           | **seaSurfaceSalinity** |
 | socn, salt  | 7         | sea_water_salinity             | **salinity** |
 
-Integrating sea surface height (**SSH**) into ocean models is complex because it requires specialized **H(x)** operators. The **zeta** (**𝜁**) state variable in **ROMS** represents the free surface. This variable is a time-varying, physical boundary condition at the top of the numerical grid and is influenced by waves, tides, and currents. Conversely, **SSH** is an instantaneous measurement typically obtained from satellite altimeters. This measurement is relative to a reference ellipsoid and provides essential information about the Geoid, ocean dynamics, and seawater steric effects resulting from variations in temperature and salinity (density).
+Integrating sea surface height (**SSH**) into ocean models is complex because it requires specialized processing operators. The **zeta** (**𝜁**) state variable in **ROMS** represents the free surface. This variable is a time-varying, physical boundary condition at the top of the numerical grid and is influenced by waves, tides, and currents. Conversely, **SSH** is an instantaneous measurement typically obtained from satellite altimeters. This measurement is relative to a reference ellipsoid and provides essential information about the Geoid, ocean dynamics, and seawater steric effects resulting from variations in temperature and salinity (density).
 
 The Geoid is an undulating surface that represents the level the ocean would reach if it were influenced only by Earth's gravity and rotation, without effects from currents or winds. The **SSH** can also be calculated with respect to the Geoid, referred to as Absolute Dynamic Topography (**ADT**), as shown in the diagram below.
 
@@ -347,6 +359,8 @@ In **native ROMS 4D-Var**, the Sea Level Anomaly (**SLA**) derived from altimetr
 For regional applications, such as along the U.S. East Coast, **MDT** is computed using the method described by [Levin et al., 2018](https://doi.org/10.1016/j.ocemod.2018.05.003). During the data assimilation cycle in **ROMS**, tidal forcing is incorporated as lateral boundary conditions. Previously, **ADT** tracks were repeated to create an average representing a specific area and time, as illustrated below. However, this approach was suboptimal. It has since been improved by utilizing the **`spatialAverage`**, **`dateTimeAverageBegin`**, and
 **`dateTimeAverageEnd`** variables in the **IODA** observation file.
 
+<a href="https://github.com/user-attachments/assets/68cfff8f-f507-4413-b2d5-048e301daddb"><img width="1000" alt="image" src="https://github.com/user-attachments/assets/68cfff8f-f507-4413-b2d5-048e301daddb" /></a>
+
 ## Native to IODA Conversion
 
 The Matlab scripts **create_ioda_obs.m**, **ioda_metadata.m**, and **roms2ioda.m**, among others in this directory,
@@ -357,7 +371,7 @@ enhanced **NetCDF-4** files.
 > The Matlab script **roms2ioda** relies on several additional functions, including **get_roms_grid**, **obs_k2z**, and **obs_read**,
 > which are part of the official [ROMS MATLAB repository](https://github.com/myroms/roms_matlab). To avoid redundancy, these secondary
 > functions are not included in this directory. However, you can find all the necessary scripts in the subdirectory **ioda** within the
-> official repository, available [here](https://github.com/myroms/roms_matlab/tree/main/ioda). We recommend using the official **ROMS** Matlab
+> official repository, available [here](https://github.com/myroms/roms_matlab/tree/main/ioda). We recommend using the official **ROMS** MATLAB
 > repository, as the functions needed for the conversion will be automatically included in your **MATLAB** path when you launch the application.
  
 To convert from **native** format to **IODA** files, follow these steps: 
@@ -365,7 +379,7 @@ To convert from **native** format to **IODA** files, follow these steps:
 1. Use the Matlab script **`ioda_metadata.m`** to set up the **IODA** metadata structure, denoted as **M**. This
   structure should contain information regarding the **NetCDF-4** names of the data assimilation control variables
   (**ioda_vname**), the standard name (**standard_name**), the area-averaged parameter (**half_length**, in kilometers),
-  and the time-averaged parameter (**time_window**, in hours). Initially, the averaging parameters have empty values.
+  and the time-averaged parameter (**time_window**, in hours). Initially, the averaging parameters are empty.
 
   ``` c
 >> M=ioda_metadata(true);
