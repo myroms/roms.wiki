@@ -15,9 +15,9 @@ The strategy is to have one or more **IODA** files for each variable in the cont
 
 The processing of the observations and the application of the **H(x)** operators, which compute the model values at the observation locations, have been completely rewritten in **ROMS** using **Fortran 2003** object classes:
 
-- **`roms_obs.F`:** Includes two **CLASS** objects, **`obs_data`** and **`obs_pool`**, that are used to manage and store the input observation data, which is only read once. It reduces I/O overhead and **MPI** communication in applications running with many processes. The **`obs_pool`** object is a vector, **pool(:)**, of **TYPE `obs_data`** observations separated by their type, source, or control vector variable.  This module can load **native** (old) or **IODA** (new) observation **NetCDF** files for data assimilation. 
+- **`roms_obs.F`:** Includes two **CLASS** objects, **`obs_data`** and **`obs_pool`**, that are used to load and store the input observation data, which they are read only once. This reduces I/O overhead and **MPI** communication in applications running with many processes. The **`obs_pool`** object is a vector, **pool(:)**, of **TYPE `obs_data`** observations separated by their type, source, or control vector variable. That is, pool(:) may be a vector the size of the number of input **IODA** files, giving the user flexibility when configuring the data assimilation run. This module can load **native** (old) or **IODA** (new) observation **NetCDF** files for data assimilation. 
 
-- **`roms_hofx.F`:** Compute and store $\boldsymbol{\rm{H(X^{s}_{j})}}$ where superscript **s** indicates background (**s=b**) or analysis (**s=a**) state vector.  It also computes its transpose **H**<sup>**T**</sup> for adjoint kernel forcing.  It has two **CLASS** objects, **`obs_hofx`** and **`obs_hofx`**.  The commands to execute the **H(x)** operators are compact, using **`CALL hofx_run (ng, tile, model)`** and **`CALL hofx_finalize (ng, model)`**.  The **MPI** parallel exchanges occur once during the kernel's finalize phase because the **H(x)** vectors are needed only in the minimization algorithm. This substantially reduces **MPI** communication.
+- **`roms_hofx.F`:** Compute and store $\boldsymbol{\rm{H(X^{s}_{j})}}$ where superscript **s** indicates background (**s=b**) or analysis (**s=a**) state vector.  It also computes its transpose **H**<sup>**T**</sup> for adjoint kernel forcing. It has two **CLASS** objects, **`obs_filter`** and **`obs_hofx`**.  The commands to execute the **H(x)** operators are compact, using **`CALL hofx_run (ng, tile, model)`** and **`CALL hofx_finalize (ng, model)`**.  The **MPI** parallel exchanges occur once during the kernel's finalize phase because the **H(x)** vectors are needed only in the minimization algorithm after running **ROMS** numerical kernels (**NLM**, **TLM**, **ADM**). This substantially reduces **MPI** communications.
 
 - **`roms_vchange.F`:** I has the CLASS **`obs_VarCha`** performs the appropriate nonlinear and linear variable changes for the **H(x)** operators. This capability was not available in legacy processing because all required variable changes were the identity operator.
 
@@ -285,6 +285,7 @@ group: MetaData {
 > - Each observation is characterized by its **`location`** in space and time (**longitude**, **latitude**, **depth**, **dateTime**).
 > - All the variables in the **MetaData Group** are organized and declared in alphabetical order.
 > - All the observations are assumed to be located at **RHO**-points, grid cell center (**A**-grid).
+> - **ROMS** active state tracer variables are **practical salinity** (nondimensional, **PSS-78**) and **potential temperature** (Celsius). Keep this in mind when processing the raw data. Modern observations may use **absolute salinity** (g/kg; **TEOS10**) and in **_insitu_ temperature** (Celsius). A **practical salinity** value of **35** equals an **absolute salinity** value of about **35.165** g/kg. **Absolute salinity** values are generally about **0.5** percent higher than **practical salinity** values. The **ROMS** equation of state for seawater is based on [Jacket and McDougall (1995)](https://doi.org/10.1175/1520-0426(1995)012%3C0381:MAOHPT%3E2.0.CO;2) and not on [TEOS10](https://www.teos-10.org/).
 > - The data uses **single** precision (**`float`**), so there's no need for **double** precision since the observations aren't measured with that accuracy. As a result, the files will be significantly smaller.
 > - Time is measured in **seconds** from the reference date. It is an **`integer`** (**int64**, see variables **dateTime**, **dateTimeAverageBegin**,  **dateTimeAverageEnd** and **surveyTime** above). You don't need to store **time** data as **double** precision, and using integers avoids **rounding errors**. The timestep in **ROMS** data assimilation is not in microseconds anyway. As a result, the file will be smaller and easier to transfer.
 > - **ROMS** allows multiple **time** references. I haven't seen any benefit in using, for example, **days since 2006-01-01 00:00:00**, as we have done with our **USEC** or **ECCOFS** applications. It is prone to many rounding errors. We could use seconds from the start of the simulation year or, better yet, seconds since the data-assimilation **cycle** date to create smaller files and improve compression. It doesn't matter which reference date we choose for the observation files. **ROMS** will set it correctly!
@@ -487,302 +488,137 @@ For regional applications, such as along the U.S. East Coast, **MDT** is compute
 
 ## Native to IODA Conversion
 
-The Matlab scripts **create_ioda_obs.m**, **ioda_metadata.m**, and **roms2ioda.m**, among others in this directory,
-can be used to convert a single **native ROMS 4D-Var** classic **NetCDF** observations file into multiple **IODA-type**
-enhanced **NetCDF-4** files.
+Several **MATLAB** scripts in the [roms_matlab](https://github.com/myroms/roms_matlab/tree/main/ioda) repository process **IODA** files and convert a legacy, single native **ROMS 4D-Var** file into multiple **IODA** files. These scripts are well documented, so use the help command for any of the functions below for their arguments.
+
+- **`create_ioda_obs.m`:** It creates an **IODA** enhanced **NetCDF-4** file from provided observation data structure.
+
+- **`ioda_add_filter.m`:** It duplicates an input **IODA** enhanced **NetCDF-4** observation file and adds the required variables in the **`MetaData` Group** for area- and/or time-averaging processing by the **H(x)** operators in a **ROMS** data assimilation application.
+
+- **`ioda_ijkpos.m`:** It calculates **IODA `MetaData`** observation fractional grid locations (**x_grid**, **y_grid**, **z_grid**) in terms of **ROMS** (**I**, **J**, **K**) coordinates. The purpose of this computation is to facilitate the processing of **H(x)** operators in **ROMS** for curvilinear applications.
+
+- **`ioda_ijpos.m`:** It calculates **IODA `MetaData`** observation fractional grid locations (**x_grid**, **y_grid**) in terms of **ROMS** (**I**, **J**) coordinates. The purpose of this computation is to facilitate the processing of **H(x)** operators in **ROMS** for curvilinear applications.
+
+- **`ioda_metadata.m`:** It initializes the metadata structure, **M**, for **IODA** enhanced **NetCDF-4** files. It sets the names of the data assimilation control variables, the area-averaged, and the time-averaged parameters to empty values. Users must assign these values later. This function is designed to be used before calling the **`ioda_add_filter.m`** and **`roms2ioda.m`** converters, as the resulting structure **M** is passed as an argument to those functions.
+
+- **`ioda_read.m`:** It reads the **IODA** observation **NetCDF-4** file and stores all the variables in a structure, S.
+
+- **`ioda_superobs.m`:** It checks the provided **IODA** observation data and creates super-observations when there is more than one measurement of the same state variable per grid cell. At input, Sinp is either an **IODA** observation **NetCDF-4** file or data structure.
+
+- **`ioda_write.m`:** It writes an observation data structure into an **IODA** observation **NetCDF-4** file.
+
+- **`plot_ioda.m`:**  It plots data fields from an **IODA NetCDF-4** file.
+
+- **`roms2ioda.m`:** It converts a legacy, single, native **ROMS 4D-Var** file into multiple **IODA** enhanced **NetCDF-4** files.
 
 > [!IMPORTANT]
-> The Matlab script **roms2ioda** relies on several additional functions, including **get_roms_grid**, **obs_k2z**, and **obs_read**,
+> The MATLAB script **roms2ioda** relies on several additional functions, including **get_roms_grid**, **obs_k2z**, and **obs_read**,
 > which are part of the official [ROMS MATLAB repository](https://github.com/myroms/roms_matlab). To avoid redundancy, these secondary
 > functions are not included in this directory. However, you can find all the necessary scripts in the subdirectory **ioda** within the
 > official repository, available [here](https://github.com/myroms/roms_matlab/tree/main/ioda). We recommend using the official **ROMS** MATLAB
 > repository, as the functions needed for the conversion will be automatically included in your **MATLAB** path when you launch the application.
- 
-To convert from **native** format to **IODA** files, follow these steps: 
 
-1. Use the Matlab script **`ioda_metadata.m`** to set up the **IODA** metadata structure, denoted as **M**. This
+---
+
+To convert from a legacy, single, *native 4D-Var** file into multiple **IODA** enhanced NetCDF-4 files, follow these steps: 
+
+1. Use the Matlab script **`ioda_metadata`** to set up the **IODA** metadata structure, denoted as **M**. This
   structure should contain information regarding the **NetCDF-4** names of the data assimilation control variables
-  (**ioda_vname**), the standard name (**standard_name**), the area-averaged parameter (**half_length**, in kilometers),
+  (**ioda_vname**), the standard name (**standard_name**), the area-averaged parameter (**radius**, in kilometers),
   and the time-averaged parameter (**time_window**, in hours). Initially, the averaging parameters are empty.
 
-  ``` c
->> M=ioda_metadata(true);
+  ``` js
+>> M=ioda_metadata(72, true);
  
 IODA NetCDF-4 file Metadata Structure:
  
              name: 'SSH'
-      half_length: []
+     cycle_length: 72
+           radius: []
       time_window: []
        ioda_vname: 'absoluteDynamicTopography'
     standard_name: 'absolute_dynamic_topography'
 
              name: 'SST'
-      half_length: []
+     cycle_length: 72
+           radius: []
       time_window: []
        ioda_vname: 'seaSurfaceTemperature'
     standard_name: 'sea_surface_temperature'
 
              name: 'SSS'
-      half_length: []
+     cycle_length: 72
+           radius: []
       time_window: []
        ioda_vname: 'seaSurfaceSalinity'
     standard_name: 'sea_surface_salinity'
 
              name: 'uv_CODAR'
-      half_length: []
+     cycle_length: 72
+           radius: []
       time_window: []
        ioda_vname: {'waterZonalVelocity'  'waterMeridionalVelocity'}
-    standard_name: {1×2 cell}
+    standard_name: {'eastward_sea_water_velocity'  'meridional_sea_water_velocity'}
 
              name: 'ptemp'
-      half_length: []
+     cycle_length: 72
+           radius: []
       time_window: []
        ioda_vname: 'waterPotentialTemperature'
     standard_name: 'sea_water_potential_temperature'
 
              name: 'temp'
-      half_length: []
+     cycle_length: 72
+           radius: []
       time_window: []
        ioda_vname: 'waterTemperature'
     standard_name: 'sea_water_temperature'
 
              name: 'salt'
-      half_length: []
+     cycle_length: 72
+           radius: []
       time_window: []
        ioda_vname: 'salinity'
     standard_name: 'sea_water_salinity'
+
+ 
+        name        cycle_length       radius       time_window              ioda_vname                         standard_name           
+    ____________    ____________    ____________    ____________    _____________________________    ___________________________________
+
+    {'SSH'     }         72         {0×0 double}    {0×0 double}    {'absoluteDynamicTopography'}    {'absolute_dynamic_topography'    }
+    {'SST'     }         72         {0×0 double}    {0×0 double}    {'seaSurfaceTemperature'    }    {'sea_surface_temperature'        }
+    {'SSS'     }         72         {0×0 double}    {0×0 double}    {'seaSurfaceSalinity'       }    {'sea_surface_salinity'           }
+    {'uv_CODAR'}         72         {0×0 double}    {0×0 double}    {1×2 cell                   }    {1×2 cell                         }
+    {'ptemp'   }         72         {0×0 double}    {0×0 double}    {'waterPotentialTemperature'}    {'sea_water_potential_temperature'}
+    {'temp'    }         72         {0×0 double}    {0×0 double}    {'waterTemperature'         }    {'sea_water_temperature'          }
+    {'salt'    }         72         {0×0 double}    {0×0 double}    {'salinity'                 }    {'sea_water_salinity'             }
 ```
-2. Set area-averaged and/or time-averaged parameters for specific variables if appropriate. If these operators
-   are not required, you can skip this step. For example, to set the area-averaged and time-averaged scales for
-   **SSH** and time-averaging for **uv_CODAR**, use:
-``` c
->> M(strcmp({M.name}, 'SSH')).half_length = 30;         % 30 km scale, effective scale 60 km
->> M(strcmp({M.name}, 'SSH')).time_window = 36;         % 36 hours averaging
-
->> M(strcmp({M.name}, 'SSS')).half_length = 40;         % 40 km scale, effective scale 80 km
->> M(strcmp({M.name}, 'SSS')).time_window = 24;         % 24 hours averaging
-
->> M(strcmp({M.name}, 'uv_CODAR')).time_window = 24;    % 24 hours averaging
-```
-3. To check the final values of the **M** structure, use the intrinsic Matlab function **`struct2table`**:
-``` d
->> disp(struct2table(M))
-
-        name        half_length     time_window              ioda_vname                         standard_name           
-    ____________    ____________    ____________    _____________________________    ___________________________________
-
-    {'SSH'     }    {[      30]}    {[      36]}    {'absoluteDynamicTopography'}    {'absolute_dynamic_topography'    }
-    {'SST'     }    {0×0 double}    {0×0 double}    {'seaSurfaceTemperature'    }    {'sea_surface_temperature'        }
-    {'SSS'     }    {0×0 double}    {0×0 double}    {'seaSurfaceSalinity'       }    {'sea_surface_salinity'           }
-    {'uv_CODAR'}    {0×0 double}    {[      24]}    {1×2 cell                   }    {1×2 cell                         }
-    {'ptemp'   }    {0×0 double}    {0×0 double}    {'waterPotentialTemperature'}    {'sea_water_potential_temperature'}
-    {'temp'    }    {0×0 double}    {0×0 double}    {'waterTemperature'         }    {'sea_water_temperature'          }
-    {'salt'    }    {0×0 double}    {0×0 double}    {'salinity'                 }    {'sea_water_salinity'             }
-```
-4. Execute the **`roms2ioda.m`** script to convert from **native** to multiple **IODA** files:
-
-``` c
->> ObsData = 'USEC/Data/OBS/usec3km_roms_obs_20190827.nc';     % single native classic NetCDF file 
->> HisName = 'USEC/Forward/usec3km_roms_his_20190827.nc';      % ROMS history NetCDF for geometry information
-
->> roms2ioda(ObsData, HisName, 'usec3km', '20190827', M);
-
-    <> ROMS-to-IODA, Data Assimlation Cycle from 27-Aug-2019 00:00:00 to 30-Aug-2019 00:00:00 <>
- 
-    * Processing SSH: usec3km_adt_20190827.nc4, (nlocs = 1451)
-      Area averaging half-length = 30000 m
-      Time averaging window = 36 hours
-        ( Min: 26-Aug-2019 08:10:45, Max: 30-Aug-2019 14:17:30 )
-      Creating observations file:  usec3km_adt_20190827.nc4
-      Writing  observations file:  usec3km_adt_20190827.nc4
- 
-    * Processing SST: usec3km_sst_20190827.nc4, (nlocs = 178586)
-      Creating observations file:  usec3km_sst_20190827.nc4
-      Writing  observations file:  usec3km_sst_20190827.nc4
- 
-    * Processing SSS: usec3km_sss_20190827.nc4, (nlocs = 6246)
-      Area averaging half-length = 40000 m
-      Time averaging window = 24 hours
-        ( Min: 26-Aug-2019 13:02:45, Max: 30-Aug-2019 10:32:19 )
-      Creating observations file:  usec3km_sss_20190827.nc4
-      Writing  observations file:  usec3km_sss_20190827.nc4
- 
-    * Processing sub-surface insitu temperature: usec3km_temp_20190827.nc4, (nlocs = 8274)
-      Creating observations file:  usec3km_temp_20190827.nc4
-      Writing  observations file:  usec3km_temp_20190827.nc4
- 
-    * Processing sub-surface potential temperature: usec3km_ptemp_20190827.nc4, (nlocs = 8274)
-      Creating observations file:  usec3km_ptemp_20190827.nc4
-      Writing  observations file:  usec3km_ptemp_20190827.nc4
- 
-    * Processing sub-surface salinity: usec3km_salt_20190827.nc4, (nlocs = 8342)
-      Creating observations file:  usec3km_salt_20190827.nc4
-      Writing  observations file:  usec3km_salt_20190827.nc4
- 
-    * Processing HF Radar velocities (CODAR): usec3km_uv_codar_20190827.nc4, (nlocs = 10687)
-      Time averaging window = 24 hours
-        ( Min: 26-Aug-2019 12:00:00, Max: 30-Aug-2019 10:56:19 )
-      Creating observations file:  usec3km_uv_codar_20190827.nc4
-      Writing  observations file:  usec3km_uv_codar_20190827.nc4
-```
-5. Check the output **IODA NetCDF-4** to ensure that averaging parameters, if any, are correct.
-``` c
-% ncdump -tv dateTimeAverageBegin,dateTimeAverageEnd,spatialAverage usec3_adt_20190827.nc4
-
-group: MetaData {
-  variables:
-    ...
-  	int64 dateTimeAverageBegin(timeWindow) ;
-  		dateTimeAverageBegin:long_name = "start of time averaging filter" ;
-  		dateTimeAverageBegin:units = "seconds since 2019-08-27T00:00:00Z" ;
-  	int64 dateTimeAverageEnd(timeWindow) ;
-  		dateTimeAverageEnd:long_name = "end of time averaging filter" ;
-  		dateTimeAverageEnd:units = "seconds since 2019-08-27T00:00:00Z" ;
-    ...
-  	float spatialAverage(nvars) ;
-  		spatialAverage:long_name = "half-length of spatial averaging filter" ;
-  		spatialAverage:units = "meter" ;
-    ...
-
-  data:
-
-   dateTimeAverageBegin = "2019-08-26 08:10:45", "2019-08-26 08:10:45",
-      "2019-08-26 08:10:45", "2019-08-26 08:10:45", "2019-08-26 08:10:45",
-      "2019-08-26 08:10:45", "2019-08-26 08:10:45", "2019-08-26 08:10:45",
-      ...
-
-   dateTimeAverageEnd = "2019-08-27 20:10:45", "2019-08-27 20:10:45",
-      "2019-08-27 20:10:45", "2019-08-27 20:10:45", "2019-08-27 20:10:45",
-      "2019-08-27 20:10:45", "2019-08-27 20:10:45", "2019-08-27 20:10:45",
-      ...
-
-   spatialAverage = 30000 ;
-
-  } // group MetaData
-```
-
-  and
-
-``` c
-% ncdump -tv dateTimeAverageBegin,dateTimeAverageEnd usec3_uv_codar_20190827.nc4
-
-group: MetaData {
-  variables:
-    ...
-  	int64 dateTimeAverageBegin(Location) ;
-  		dateTimeAverageBegin:long_name = "start of time averaging filter" ;
-  		dateTimeAverageBegin:units = "seconds since 2019-08-27T00:00:00Z" ;
-  	int64 dateTimeAverageEnd(Location) ;
-  		dateTimeAverageEnd:long_name = "end of time averaging filter" ;
-  		dateTimeAverageEnd:units = "seconds since 2019-08-27T00:00:00Z" ;
-  	 ...
-  data:
-
-   dateTimeAverageBegin = "2019-08-26 12", "2019-08-26 12", "2019-08-26 12",
-      "2019-08-26 12", "2019-08-26 12", "2019-08-26 12", "2019-08-26 12",
-      "2019-08-26 12", "2019-08-26 12", "2019-08-26 12", "2019-08-26 12",
-      ...
-
-   dateTimeAverageEnd = "2019-08-27 12", "2019-08-27 12", "2019-08-27 12",
-      "2019-08-27 12", "2019-08-27 12", "2019-08-27 12", "2019-08-27 12",
-      "2019-08-27 12", "2019-08-27 12", "2019-08-27 12", "2019-08-27 12",
-      ...
-
- } // group MetaData
-```
-
-## Matlab Script roms2ioda.m
-
-The documentation and instructions for the **`roms2ioda.m`** script is as follows:
+2. Execute the **`roms2ioda`** script to convert from **native** to multiple **IODA** files. Note that it creates the potential temperature file using the **sw_press** and **sw_ptmp** functions with a constant salinity of **35.0**. This file is not used, but it is created so the user knows the **ROMS** state variable is **potential temperature** rather than in _insitu_ temperature. 
 
 ``` js
-% ROMS2IODA:  Converts ROMS observation NetCDF to IODA NetCDF4 files
-%
-% roms2ioda(ObsData, HisName, prefix, suffix, M)
-%
-% This function converts a ROMS 4D-Var observation NetCDF file into several
-% IODA NetCDF files. One file per observation type is usually the way that
-% the JEDI/UFO observation operator requires. Output files are of the form:
-%
-%                        prefix_obstype_suffix.nc4
-%
-% For example:           wc13_sst_20040103.nc4
-%
-% The area-averaged and time-averaged values will be used in ROMS H(x)
-% computations with area-averaged and/or time-averaged filters.
-%
-% On Input:
-%
-%    ObsData     ROMS standard 4D-Var observation NetCDF filename (string)
-%             or ROMS observation data structure (struct)
-%
-%    HisName     ROMS application history NetCDF filename (string)
-%
-%    prefix      Output file prefix associated with application (string)
-%
-%    suffix      Output file suffix associated with date and time, use
-%                  YYYYMMDD or YYYYMMDDhh (numeric or string).
-%
-%                  NOTICE that the time of the output observations is
-%                  converted to 'seconds since' time of suffix.
-%
-%                  For example, if suffix =  20040103  or
-%                                  suffix = '20040103' then
-%
-%                  int64 dateTime(Location);
-%                  dateTime:units = "seconds since 2004-01-03T00:00:00Z";
-%
-%                  Therefore, the input and output times of the observations
-%                  may have different time references!
-%
-%    M           IODA enhanced NetCDF-4 file Metadata structure
-%                  (struct array) computed with "ioda_metadat.m"
-%
-%                  M(:).name           variable short name
-%                  M(:).half_length    area-averaged half-length (km) scale
-%                  M(:).time_window    time-averaged window (hours)
-%                  M(:).ioda_vname     IODA NetCDF-4 variable name
-%                  M(:).standard_name  variable standard name
-%
-% USAGE:
-% *****
-%
-%   Example to convert single WC13 native ROMS 4D-Var observation file
-%   into multiple IODA-type files that can be used in native ROMS
-%   and ROMS-JEDI data assimilation algorithms, like:
-%
-%     wc13_adt_20040103.nc4
-%     wc13_sst_20040103.nc4
-%     wc13_salt_20040103.nc4
-%     wc13_temp_20040103.nc4
-%
-%   (1) Set IODA NetCDF-4 file metadata structure, S:
-%
-%       M = ioda_metadata(true);
-%
-%   (2) If applicable, set area-averaged and time-averaged parameters
-%       for specialized H(x) operators. If not, you can skip this step.
-%
-%       M(strcmp({M.name}, 'SSH')).half_length = 30;             % km
-%       M(strcmp({M.name}, 'SSH')).time_window = 36;             % hours
-%
-%       M(strcmp({M.name}, 'SSS')).half_length = 40;             % km
-%       M(strcmp({M.name}, 'SSS')).time_window = 24;             % hours
-%
-%       M(strcmp({M.name}, 'uv_CODAR')).time_window = 24;        % hours
-%
-%   (3) Convert a single native file into multiple IODA-type files:
-%
-%       ObsData = 'WC13/Data/wc13_obs_20040103.nc';
-%       HisName = 'WC13/Forward/r06/wc13_roms_his_20040103.nc';
-%
-%       roms2ioda(ObsData, HisName, 'wc13', '20040103', M)
-%
-% Dependencies:
-%
-%                create_ioda_obs.m
-%                get_roms_grid.m
-%                ioda_metadata.m
-%                obs_k2z.m
-%                obs_read.m
+>> ObsData = 'USEC/Data/OBS/usec3km_roms_obs_20190827.nc';     % single native classic NetCDF file 
+>> HisName = 'USEC/Data/INI/usec3km_roms_ini_20190827.nc';     % ROMS history NetCDF for geometry information
+
+>> roms2ioda(ObsData, HisName, 'usec3km', '20190827', M);
+ 
+*** Creating observations file:  usec3km_adt_20190827.nc4
+*** Writing  observations file:  usec3km_adt_20190827.nc4
+ 
+*** Creating observations file:  usec3km_sst_20190827.nc4
+*** Writing  observations file:  usec3km_sst_20190827.nc4
+ 
+*** Creating observations file:  usec3km_sss_20190827.nc4
+*** Writing  observations file:  usec3km_sss_20190827.nc4
+ 
+*** Creating observations file:  usec3km_temp_20190827.nc4
+*** Writing  observations file:  usec3km_temp_20190827.nc4
+ 
+*** Creating observations file:  usec3km_ptemp_20190827.nc4
+*** Writing  observations file:  usec3km_ptemp_20190827.nc4
+ 
+*** Creating observations file:  usec3km_salt_20190827.nc4
+*** Writing  observations file:  usec3km_salt_20190827.nc4
+ 
+*** Creating observations file:  usec3km_uv_codar_20190827.nc4
+*** Writing  observations file:  usec3km_uv_codar_20190827.nc4
 ```
+
