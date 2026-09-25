@@ -5,13 +5,136 @@
 The native **ROMS 4D-Var** observation file and **H(x)** operators have been refactored to use multiple hierarchical **IODA-type** enhanced **NetCDF-4** files with first-level grouping. The main objective is to create **IODA** observation files that can be utilized in both the **native ROMS 4D-Var** drivers and any **ROMS-JEDI** data assimilation algorithm. The data assimilation output is also stored in **IODA** files, organized into new groups for diagnostics and post-processing. Unlike the classic **native ROMS NetCDF** files, the input **IODA** files remain unmodified during data assimilation.
 
 > [!IMPORTANT]
-> Please use the C-preprocessing option **`IODA_OBS`** to active using multiple **IODA** observation files and associated **H(x)** operators. C-preprocessing removes the legacy, native, single classic **ROMS-4DVAR NetCDF** file processing. It is obsolete, but we keep it for backward compatibility.
+> Please use the C-preprocessing option **`IODA_OBS`** to active using multiple **IODA** observation files and associated **H(x)** operators. C-preprocessing removes the legacy, native, single classic **ROMS 4D-Var NetCDF** file processing. It is obsolete, but we keep it for backward compatibility.
 
 The strategy is to have one or more **IODA** files for each variable in the control vector, such as **SSH**, **SST**, **SSS**, **HF radar** velocities, **temperature**, and **salinity**, as individual files in a particular data assimilation cycle. An **IODA** file could include multiple variables that represent vectors (**u**- and **v**-momentum) and spectral data with specified coordinates (**longitude**, **latitude**, **depth**, and **time**). It may also contain multiple scalar variables at precise locations, such as temperature (**T**) and salinity (**S**) profiles, or biological profiles for various ecosystem state variables. Additionally, secondary variables may be included to compute a control variable using an elaborate operator. This setup provides significant flexibility to apply time-averaged and/or area-averaged **H(x)** operators to individual observation streams, including altimetry data (**SWAP**), microwave **SST**, satellite-derived **SSS** (**SMAP**, **SMOS**), and HF radar velocity (**CODAR**).
 
 | Altimetry ADT    | SMAP Satellite SSS  | HF-Radar Velocity |
 :-----------------:|:--------------:|:---------------:
 |<a href="https://github.com/user-attachments/assets/2ab9a286-49ba-46dc-9755-4a2c6ca1929e"> <img width="400" alt="ADT" src="https://github.com/user-attachments/assets/2ab9a286-49ba-46dc-9755-4a2c6ca1929e" /></a> | <a href="https://github.com/user-attachments/assets/b798eb49-76f7-4377-92b8-7564a2a5ce63"> <img width="400" alt="SSS" src="https://github.com/user-attachments/assets/b798eb49-76f7-4377-92b8-7564a2a5ce63" /></a> | <a href="https://github.com/user-attachments/assets/5052fd80-abdd-482c-ab6e-c7f652a353c9"> <img width="400" alt="CODAR" src="https://github.com/user-attachments/assets/5052fd80-abdd-482c-ab6e-c7f652a353c9" /></a> |
+
+The processing of the observations and the application of the **H(x)** operators, which compute the model values at the observation locations, have been completely rewritten in **ROMS** using **Fortran 2003** object classes:
+
+- **`roms_obs.F`:** Includes two **CLASS** objects, **`obs_data`** and **`obs_pool`**, that are used to manage and store the input observation data, which is only read once. It reduces I/O overhead and **MPI** communication in applications running with many processes. The **`obs_pool`** object is a vector, **pool(:)**, of **TYPE `obs_data`** observations separated by their type, source, or control vector variable.  This module can load **native** (old) or **IODA** (new) observation **NetCDF** files for data assimilation. 
+
+- **`roms_hofx.F`:** Compute and store $\boldsymbol{\rm{H(X^{s}_{j})}}$ where superscript **s** indicates background (**s=b**) or analysis (**s=a**) state vector.  It also computes its transpose **H**<sup>**T**</sup> for adjoint kernel forcing.  It has two **CLASS** objects, **`obs_hofx`** and **`obs_hofx`**.  The commands to execute the **H(x)** operators are compact, using **`CALL hofx_run (ng, tile, model)`** and **`CALL hofx_finalize (ng, model)`**.  The **MPI** parallel exchanges occur once during the kernel's finalize phase because the **H(x)** vectors are needed only in the minimization algorithm. This substantially reduces **MPI** communication.
+
+- **`roms_vchange.F`:** I has the CLASS **`obs_VarCha`** performs the appropriate nonlinear and linear variable changes for the **H(x)** operators. This capability was not available in legacy processing because all required variable changes were the identity operator.
+
+---
+
+The processing of all the observations is reported at the beginning of the data assimilation run, which facilitates checking if they are processed correctly:
+
+``` d
+  ROMS_OBS         - Processing: ../Data/OBS/wc13_obs_adt_20040103.nc4
+                      Group: MetaData::dateTime                           Count = 1570
+                      Group: MetaData::latitude                           Count = 1570
+                      Group: MetaData::longitude                          Count = 1570
+                      Group: MetaData::provenance                         Count = 1570
+                      Group: MetaData::surveyIndex                        Count = 1
+                      Group: MetaData::surveyTime                         Count = 1
+                      Group: MetaData::x_grid                             Count = 1570
+                      Group: MetaData::y_grid                             Count = 1570
+                      Group: ObsError::absoluteDynamicTopography          Count = 1570   ID = 1
+                      Group: ObsValue::absoluteDynamicTopography          Count = 1570   ID = 1
+
+                    - absoluteDynamicTopography
+                      (ValMin = -2.34829E-01 ValMax =  2.36913E-01 ValAvg =  2.58845E-03 CheckSum = 30899)
+                      (ErrMin =  4.00000E-04 ErrMax =  3.44839E-03 ErrAvg =  4.12655E-04)
+                      DateTime Range:   2004-01-07 00:00:00.00 to 2004-01-07 00:00:00.00
+                      SurveyTime Range: 2004-01-07 00:00:00.00 to 2004-01-07 00:00:00.00
+
+  ROMS_OBS         - Processing: ../Data/OBS/wc13_obs_sst_20040103.nc4
+                      Group: MetaData::dateTime                           Count = 4952
+                      Group: MetaData::latitude                           Count = 4952
+                      Group: MetaData::longitude                          Count = 4952
+                      Group: MetaData::provenance                         Count = 4952
+                      Group: MetaData::surveyIndex                        Count = 4
+                      Group: MetaData::surveyTime                         Count = 4
+                      Group: MetaData::x_grid                             Count = 4952
+                      Group: MetaData::y_grid                             Count = 4952
+                      Group: ObsError::seaSurfaceTemperature              Count = 4952   ID = 6
+                      Group: ObsValue::seaSurfaceTemperature              Count = 4952   ID = 6
+
+                    - seaSurfaceTemperature
+                      (ValMin =  8.13244E+00 ValMax =  1.80489E+01 ValAvg =  1.33535E+01 CheckSum = 66975)
+                      (ErrMin =  1.60000E-01 ErrMax =  1.85281E+00 ErrAvg =  1.66331E-01)
+                      DateTime Range:   2004-01-03 12:00:00.00 to 2004-01-06 12:00:00.00
+                      SurveyTime Range: 2004-01-03 12:00:00.00 to 2004-01-06 12:00:00.00
+
+  ROMS_OBS         - Processing: ../Data/OBS/wc13_obs_temp_20040103.nc4
+                      Group: MetaData::dateTime                           Count = 168
+                      Group: MetaData::depth                              Count = 168
+                      Group: MetaData::latitude                           Count = 168
+                      Group: MetaData::longitude                          Count = 168
+                      Group: MetaData::provenance                         Count = 168
+                      Group: MetaData::surveyIndex                        Count = 10
+                      Group: MetaData::surveyTime                         Count = 10
+                      Group: MetaData::x_grid                             Count = 168
+                      Group: MetaData::y_grid                             Count = 168
+                      Group: MetaData::z_grid                             Count = 168
+                      Group: ObsError::waterTemperature                   Count = 168    ID = 6
+                      Group: ObsValue::waterTemperature                   Count = 168    ID = 6
+
+                    - waterTemperature
+                      (ValMin =  1.83521E+00 ValMax =  1.49298E+01 ValAvg =  8.94560E+00 CheckSum = 2277)
+                      (ErrMin =  1.00000E-02 ErrMax =  2.22978E+00 ErrAvg =  6.36781E-02)
+                      DateTime Range:   2004-01-03 14:21:00.00 to 2004-01-06 21:00:00.00
+                      SurveyTime Range: 2004-01-03 14:21:00.00 to 2004-01-06 21:00:00.00
+
+  ROMS_OBS         - Processing: ../Data/OBS/wc13_obs_salt_20040103.nc4
+                      Group: MetaData::dateTime                           Count = 125
+                      Group: MetaData::depth                              Count = 125
+                      Group: MetaData::latitude                           Count = 125
+                      Group: MetaData::longitude                          Count = 125
+                      Group: MetaData::provenance                         Count = 125
+                      Group: MetaData::surveyIndex                        Count = 8
+                      Group: MetaData::surveyTime                         Count = 8
+                      Group: MetaData::x_grid                             Count = 125
+                      Group: MetaData::y_grid                             Count = 125
+                      Group: MetaData::z_grid                             Count = 125
+                      Group: ObsError::salinity                           Count = 125    ID = 7
+                      Group: ObsValue::salinity                           Count = 125    ID = 7
+
+                    - salinity
+                      (ValMin =  3.25035E+01 ValMax =  3.46030E+01 ValAvg =  3.36774E+01 CheckSum = 1439)
+                      (ErrMin =  1.00000E-04 ErrMax =  5.04894E-02 ErrAvg =  2.68219E-03)
+                      DateTime Range:   2004-01-03 14:21:00.00 to 2004-01-06 21:00:00.00
+                      SurveyTime Range: 2004-01-03 14:21:00.00 to 2004-01-06 21:00:00.00
+
+  ROMS_OBS         - Processing: ../Data/OBS/wc13_superobs_uv_codar_20040103.nc4
+                      Group: MetaData::dateTime                           Count = 41
+                      Group: MetaData::depth                              Count = 41
+                      Group: MetaData::latitude                           Count = 41
+                      Group: MetaData::longitude                          Count = 41
+                      Group: MetaData::provenance                         Count = 41
+                      Group: MetaData::surveyIndex                        Count = 1
+                      Group: MetaData::surveyTime                         Count = 1
+                      Group: MetaData::x_grid                             Count = 41
+                      Group: MetaData::y_grid                             Count = 41
+                      Group: MetaData::z_grid                             Count = 41
+                      Group: ObsError::waterSurfaceZonalVelocity          Count = 41     ID = 4
+                      Group: ObsError::waterSurfaceMeridionalVelocity     Count = 41     ID = 5
+                      Group: ObsValue::waterSurfaceZonalVelocity          Count = 41     ID = 4
+                      Group: ObsValue::waterSurfaceMeridionalVelocity     Count = 41     ID = 5
+
+                    - waterSurfaceZonalVelocity
+                      (ValMin = -7.32642E-02 ValMax =  2.43878E-01 ValAvg =  7.06298E-02 CheckSum = 817)
+                      (ErrMin =  1.00000E-02 ErrMax =  1.00000E-02 ErrAvg =  1.00000E-02)
+                      DateTime Range:   2004-01-04 06:00:00.00 to 2004-01-04 06:00:00.00
+                      SurveyTime Range: 2004-01-04 06:00:00.00 to 2004-01-04 06:00:00.00
+                    - waterSurfaceMeridionalVelocity
+                      (ValMin = -4.72534E-02 ValMax =  5.17619E-01 ValAvg =  1.61960E-01 CheckSum = 785)
+                      (ErrMin =  1.00000E-02 ErrMax =  2.45496E-02 ErrAvg =  1.04671E-02)
+                      DateTime Range:   2004-01-04 06:00:00.00 to 2004-01-04 06:00:00.00
+                      SurveyTime Range: 2004-01-04 06:00:00.00 to 2004-01-04 06:00:00.00
+
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_obs_adt_20040103_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_obs_sst_20040103_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_obs_temp_20040103_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_obs_salt_20040103_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_superobs_uv_codar_20040103_hofx.nc4
+```
 
 ## IODA Observations
 
@@ -160,6 +283,7 @@ group: MetaData {
 ```
 > [!NOTE]
 > - Each observation is characterized by its **`location`** in space and time (**longitude**, **latitude**, **depth**, **dateTime**).
+> - All the variables in the **MetaData Group** are organized and declared in alphabetical order.
 > - All the observations are assumed to be located at **RHO**-points, grid cell center (**A**-grid).
 > - The data uses **single** precision (**`float`**), so there's no need for **double** precision since the observations aren't measured with that accuracy. As a result, the files will be significantly smaller.
 > - Time is measured in **seconds** from the reference date. It is an **`integer`** (**int64**, see variables **dateTime**, **dateTimeAverageBegin**,  **dateTimeAverageEnd** and **surveyTime** above). You don't need to store **time** data as **double** precision, and using integers avoids **rounding errors**. The timestep in **ROMS** data assimilation is not in microseconds anyway. As a result, the file will be smaller and easier to transfer.
