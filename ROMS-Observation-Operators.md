@@ -327,7 +327,7 @@ or ↕️ **both files**) in the native **ROMS 4D-Var** and **ROMS-JEDI** data a
 
 ---
 
-Below is an example of an **input** **HF-Radar** velocity observations **IODA** file designed for the **native ROMS 4D-Var**. This file includes. The CODAR velocities are located at a depth of -2 m and at **RHO**-points (the grid cell center). Its vector components are in the geographical EAST and North directions. The new **ROMS H(x)** operators will interpolate the model to a depth of **-2** m and apply the required variable changes for staggered C-grid locations and rotation to curvilinear coordinates.
+Below is an example of an **input** **HF-Radar** velocity observations **IODA** file designed for the **native ROMS 4D-Var**. This file includes. The **CODAR** velocities are located at a depth of **-2** m and at **RHO**-points (the grid cell center). Its vector components are in the geographical **EAST** and **North** directions. The new **ROMS H(x)** operators will interpolate the model to a depth of **-2** m and apply the required variable changes for staggered C-grid locations and rotation to curvilinear coordinates.
 
 ``` c
 usec6km_obs_uv_codar_20190830.nc4 {
