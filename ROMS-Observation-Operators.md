@@ -19,7 +19,7 @@ The processing of the observations and the application of the **H(x)** operators
 
 - **`roms_hofx.F`:** Compute and store $\boldsymbol{\rm{H(X^{s}_{j})}}$ where superscript **s** indicates background (**s=b**) or analysis (**s=a**) state vector.  It also computes its transpose **H**<sup>**T**</sup> for adjoint kernel forcing. It has two **CLASS** objects, **`obs_filter`** and **`obs_hofx`**.  The commands to execute the **H(x)** operators are compact, using **`CALL hofx_run (ng, tile, model)`** and **`CALL hofx_finalize (ng, model)`**.  The **MPI** parallel exchanges occur once during the kernel's finalize phase because the **H(x)** vectors are needed only in the minimization algorithm after running **ROMS** numerical kernels (**NLM**, **TLM**, **ADM**). This substantially reduces **MPI** communications.
 
-- **`roms_vchange.F`:** I has the CLASS **`obs_VarCha`** performs the appropriate nonlinear and linear variable changes for the **H(x)** operators. This capability was not available in legacy processing because all required variable changes were the identity operator.
+- **`roms_vchange.F`:** It has the CLASS **`obs_VarCha`** to perform the appropriate nonlinear and linear variable changes for the **H(x)** operators. This capability was not available in legacy processing because all required variable changes were the identity operator.
 
 ---
 
@@ -137,7 +137,7 @@ The processing of all the observations is reported at the beginning of the data 
 ```
 ---
 
-Specify all **IODA** observation files in the input **`rbl4dvar.in`** script
+Specify all **IODA** observation files in the input **`rbl4dvar.in`** script:
 
 ``` d
 ! Input multiple observation filenames, [1:Ngrids].
@@ -153,7 +153,7 @@ Specify all **IODA** observation files in the input **`rbl4dvar.in`** script
 ```
 ---
 
-If using an **`s4dvarin`** template, we have
+If using an **`s4dvarin`** template, we have:
 
 ``` d
 ! Input observation filename(s), [1:Ngrids].
@@ -162,7 +162,7 @@ If using an **`s4dvarin`** template, we have
         OBSname == roms_obs.nc
 ```
 
-The execution bash script does the replacement of the **IODA** files to use:
+The execution **bash script** does the replacement of the **IODA** files to use:
 
 ``` d
 ## Set observations NetCDF filename. Here, "_area" and "_time" refers
@@ -223,7 +223,7 @@ The execution bash script does the replacement of the **IODA** files to use:
 ```
 ---
 
-Then, the **`substitute`** Perl script is used to specify the **IODA** files to use:
+Then the **`substitute`** Perl script replaces the template values with the correct **IODA** files. We must use the latest version of **`ROMS/Bin/susbtitude`** Perl script.
 
 ``` d
  $SUBSTITUTE $Inp4DVAR MyNobsFiles   ${NobsFiles}
@@ -231,7 +231,7 @@ Then, the **`substitute`** Perl script is used to specify the **IODA** files to 
 ```
 ---
 
-We can check the report when running **`submit_mixres_rbl4dvar.sh`** in **DRYRUN** mode (**`DRYRUN=1`**):
+We can check the log report when running **`submit_mixres_rbl4dvar.sh`** in **DRYRUN** mode (**`DRYRUN=1`**):
 
 ``` d
 Running 4D-Var System:  Cycle = 1   Outer = 0   Phase = background
