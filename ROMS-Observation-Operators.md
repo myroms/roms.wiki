@@ -621,4 +621,101 @@ IODA NetCDF-4 file Metadata Structure:
 *** Creating observations file:  usec3km_uv_codar_20190827.nc4
 *** Writing  observations file:  usec3km_uv_codar_20190827.nc4
 ```
+3. To create a specific **IODA** file with information about area-averaging and/or time-averaging for the respective **H(x)** averaging operators, use the function **`ioda_add_filer.m`**.
 
+``` js
+>> M(strcmp({M.name}, 'SSH')).radius = 30;           % 30 km averaging radius
+>> M(strcmp({M.name}, 'SSH')).time_window = 36;      % 36 hours averaging time-window centered at observation time
+
+>> disp( struct2table(M) );                          % Check that parameters in the metadata structure are correct
+
+        name        cycle_length       radius       time_window              ioda_vname                         standard_name           
+    ____________    ____________    ____________    ____________    _____________________________    ___________________________________
+
+    {'SSH'     }         72         {[      30]}    {[      36]}    {'absoluteDynamicTopography'}    {'absolute_dynamic_topography'    }
+    {'SST'     }         72         {0×0 double}    {0×0 double}    {'seaSurfaceTemperature'    }    {'sea_surface_temperature'        }
+    {'SSS'     }         72         {0×0 double}    {0×0 double}    {'seaSurfaceSalinity'       }    {'sea_surface_salinity'           }
+    {'uv_CODAR'}         72         {0×0 double}    {0×0 double}    {1×2 cell                   }    {1×2 cell                         }
+    {'ptemp'   }         72         {0×0 double}    {0×0 double}    {'waterPotentialTemperature'}    {'sea_water_potential_temperature'}
+    {'temp'    }         72         {0×0 double}    {0×0 double}    {'waterTemperature'         }    {'sea_water_temperature'          }
+    {'salt'    }         72         {0×0 double}    {0×0 double}    {'salinity'                 }    {'sea_water_salinity'             }
+
+>> ioda_add_filter('usec3km_adt_20190827.nc4', 'usec3km_adt_area30_time36_20190827.nc4',M);
+ 
+*** Creating observations file:  usec3km_adt_area30_time36_20190827.nc4
+*** Writing IODA observations file:  usec3km_adt_area30_time36_20190827.nc4
+```
+---
+
+Check your **IODA** file for the correct averaging parameters before running the data assimilation system:
+
+``` js
+% ncdump -v spatialAverage usec3km_adt_area30_time36_20190827.nc4
+
+netcdf usec3km_adt_area30_time36_20190827 {
+  ...
+
+group: MetaData {
+  variables:
+  	int64 dateTime(Location) ;
+  		dateTime:long_name = "elapsed observation time since reference" ;
+  		dateTime:units = "seconds since 2019-08-27T00:00:00Z" ;
+  		dateTime:_FillValue = -2147483643LL ;
+  	int64 dateTimeAverageBegin(Location) ;
+  		dateTimeAverageBegin:long_name = "start of time averaging filter" ;
+  		dateTimeAverageBegin:units = "seconds since 2019-08-27T00:00:00Z" ;
+  		dateTimeAverageBegin:filter = "36-hour half-length averaging" ;
+  		dateTimeAverageBegin:_FillValue = -2147483643LL ;
+  	int64 dateTimeAverageEnd(Location) ;
+  		dateTimeAverageEnd:long_name = "end of time averaging filter" ;
+  		dateTimeAverageEnd:units = "seconds since 2019-08-27T00:00:00Z" ;
+  		dateTimeAverageEnd:filter = "36-hour half-length averaging" ;
+  		dateTimeAverageEnd:_FillValue = -2147483643LL ;
+  	float latitude(Location) ;
+  		latitude:long_name = "observation latitude" ;
+  		latitude:units = "degrees_north" ;
+  		latitude:_FillValue = 1.e+37f ;
+  	float longitude(Location) ;
+  		longitude:long_name = "observation longitude" ;
+  		longitude:units = "degrees_east" ;
+  		longitude:_FillValue = 1.e+37f ;
+  	int provenance(Location) ;
+  		provenance:long_name = "observation origin identifier" ;
+  		provenance:negative = "repetitive observation at different times and error" ;
+  		provenance:_FillValue = 0 ;
+  	int sequenceNumber(Location) ;
+  		sequenceNumber:long_name = "observation sequence number" ;
+  		sequenceNumber:_FillValue = -1 ;
+  	float spatialAverage(nvars) ;
+  		spatialAverage:long_name = "spatial averaging radius" ;
+  		spatialAverage:units = "meter" ;
+  		spatialAverage:_FillValue = 1.e+37f ;
+  	int stateID(nvars) ;
+  		stateID:long_name = "state variable index" ;
+  		stateID:_FillValue = -1 ;
+  	int surveyIndex(survey) ;
+  		surveyIndex:long_name = "observation survey time indices as they appear in dateTime" ;
+  		surveyIndex:_FillValue = -1 ;
+  	int64 surveyTime(survey) ;
+  		surveyTime:long_name = "observation survey time" ;
+  		surveyTime:units = "seconds since 2019-08-27T00:00:00Z" ;
+  		surveyTime:_FillValue = -2147483643LL ;
+  	string variables_name(nvars) ;
+  		variables_name:long_name = "observation UFO/IODA standard name" ;
+  		string variables_name:_FillValue = "MISSING" ;
+  	float x_grid(Location) ;
+  		x_grid:long_name = "observation fractional x-grid location" ;
+  		x_grid:valid_min = 0.5 ;
+  		x_grid:valid_max = 560 ;
+  		x_grid:_FillValue = 1.e+37f ;
+  	float y_grid(Location) ;
+  		y_grid:long_name = "observation fractional y-grid location" ;
+  		y_grid:valid_min = 0.5 ;
+  		y_grid:valid_max = 242 ;
+  		y_grid:_FillValue = 1.e+37f ;
+  data:
+
+   spatialAverage = 30000 ;
+
+  } // group MetaData
+```
