@@ -135,6 +135,149 @@ The processing of all the observations is reported at the beginning of the data 
   OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_obs_salt_20040103_hofx.nc4
   OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_superobs_uv_codar_20040103_hofx.nc4
 ```
+---
+
+Specify all **IODA** observation files in the input **`rbl4dvar.in`** script
+
+``` d
+! Input multiple observation filenames, [1:Ngrids].
+
+       NOBSFILES == 6
+
+        OBS2name == ../../Data/OBS/usec3km_adt_20190827.nc4     \
+                    ../../Data/OBS/usec3km_sst_20190827.nc4     \
+                    ../../Data/OBS/usec3km_sss_20190827.nc4     \
+                    ../../Data/OBS/usec3km_temp_20190827.nc4    \
+                    ../../Data/OBS/usec3km_salt_20190827.nc4    \
+                    ../../Data/OBS/usec3km_uv_codar_20190827.nc4
+```
+---
+
+If using an **`s4dvarin`** template, we have
+
+``` d
+! Input observation filename(s), [1:Ngrids].
+
+      NOBSFILES == MyNobsFiles
+        OBSname == roms_obs.nc
+```
+
+The execution bash script does the replacement of the **IODA** files to use:
+
+``` d
+## Set observations NetCDF filename. Here, "_area" and "_time" refers
+## to area-averaged and time-averaged observations.
+
+  echo
+  echo "   Observation File(s):"
+  echo
+
+  if [[ ${IODAobs} -eq 1 ]]; then
+    OBSnameF[${#OBSnameF[@]}]="${ObsDir}/${FprefixF}_adt_${Fsuffix}.nc4"
+    OBSnameF[${#OBSnameF[@]}]="${ObsDir}/${FprefixF}_sst_${Fsuffix}.nc4"
+    OBSnameF[${#OBSnameF[@]}]="${ObsDir}/${FprefixF}_sss_${Fsuffix}.nc4"
+    OBSnameF[${#OBSnameF[@]}]="${ObsDir}/${FprefixF}_temp_${Fsuffix}.nc4"
+    OBSnameF[${#OBSnameF[@]}]="${ObsDir}/${FprefixF}_salt_${Fsuffix}.nc4"
+#   OBSnameF[${#OBSnameF[@]}]="${ObsDir}/${FprefixF}_uv_codar_${Fsuffix}.nc4"
+
+    OBSnameC[${#OBSnameC[@]}]="${ObsDir}/${FprefixC}_adt_${Fsuffix}.nc4"
+    OBSnameC[${#OBSnameC[@]}]="${ObsDir}/${FprefixC}_sst_${Fsuffix}.nc4"
+    OBSnameC[${#OBSnameC[@]}]="${ObsDir}/${FprefixC}_sss_${Fsuffix}.nc4"
+    OBSnameC[${#OBSnameC[@]}]="${ObsDir}/${FprefixC}_temp_${Fsuffix}.nc4"
+    OBSnameC[${#OBSnameC[@]}]="${ObsDir}/${FprefixC}_salt_${Fsuffix}.nc4"
+#   OBSnameC[${#OBSnameC[@]}]="${ObsDir}/${FprefixC}_uv_codar_${Fsuffix}.nc4"
+  else
+    OBSnameF="${FprefixF}_roms_obs_${Fsuffix}.nc4"
+    OBSnameC="${FprefixC}_roms_obs_${Fsuffix}.nc4"
+  fi
+
+  NobsFilesF=${#OBSnameF[@]}
+  NobsFilesC=${#OBSnameC[@]}
+
+  echo "     Fine Resolution Grid, NobsFiles = ${NobsFilesF}"
+  echo
+  for obs in ${OBSnameF[@]}; do
+    obsfile=$(basename "$obs")
+    obspath="${HereDir%/*}/Data/OBS/${obsfile}"
+    if [ -f "${obspath}" ]; then
+      echo "     OBSnameF: $obs"
+    else
+      echo "     file: ${obspath} cannot be found."
+      exit 1
+    fi
+  done
+
+  echo
+  echo "     Course Resolution Grid, NobsFiles = ${NobsFilesC}"
+  echo
+  for obs in ${OBSnameC[@]}; do
+    obsfile=$(basename "$obs")
+    obspath="${HereDir%/*}/Data/OBS/${obsfile}"
+    if [ -f "${obspath}" ]; then
+      echo "     OBSnameC: $obs"
+    else
+      echo "     file: ${obspath} cannot be found."
+      exit 1
+    fi
+  done
+```
+---
+
+Then, the **`substitute`** Perl script is used to specify the **IODA** files to use:
+
+``` d
+ $SUBSTITUTE $Inp4DVAR MyNobsFiles   ${NobsFiles}
+ $SUBSTITUTE $Inp4DVAR roms_obs.nc   ${OBSname[@]}
+```
+
+Then, we can check the report when running **`submit_mixres_rbl4dvar.sh`** in **DRYRUN** mode (**`DRYRUN=1`**):
+
+``` d
+Running 4D-Var System:  Cycle = 1   Outer = 0   Phase = background
+
+   Creating 4D-Var Input Script from Template: rbl4dvar_nl.in   Outer = 0  Phase = background
+     (Resolution = 3 km, Fprefix = eccofs3km, Fsuffix = 20190101)
+
+   Multi-scale configuration, MultiScale = 1
+
+     SVCname  = ../../Data/GRD/eccofs3km_Bcorr_xy.nc4
+
+     NRMnameM = ../../Data/NRM/eccofs3km_roms_nrm_multiscale_i.nc4
+     NRMnameI = ../../Data/NRM/eccofs3km_roms_nrm_multiscale_i.nc4
+     NRMnameB = ../../Data/NRM/eccofs3km_roms_nrm_multiscale_b.nc4
+     NRMnameF = ../../Data/NRM/eccofs3km_roms_nrm_multiscale_f.nc4
+
+
+   Processing 5 observation files:
+
+     OBSname: ../../Data/OBS/eccofs3km_adt_20190101.nc4
+     OBSname: ../../Data/OBS/eccofs3km_sst_20190101.nc4
+     OBSname: ../../Data/OBS/eccofs3km_sss_20190101.nc4
+     OBSname: ../../Data/OBS/eccofs3km_temp_20190101.nc4
+     OBSname: ../../Data/OBS/eccofs3km_salt_20190101.nc4
+
+   Copying and editing ../s4dvar.in  into  rbl4dvar_nl.in
+
+   mpirun -np 12 romsM_nl roms_nl_eccofs_era5_20190101.in
+```
+---
+
+The **`rb4dvar_nl.in`** file generated from the template will have:
+
+``` d
+! Input observation filename(s), [1:Ngrids].
+
+      NOBSFILES == 5
+        OBSname == ../../Data/OBS/eccofs3km_adt_20190101.nc4 \
+                   ../../Data/OBS/eccofs3km_sst_20190101.nc4 \
+                   ../../Data/OBS/eccofs3km_sss_20190101.nc4 \
+                   ../../Data/OBS/eccofs3km_temp_20190101.nc4 \
+                   ../../Data/OBS/eccofs3km_salt_20190101.nc4
+```
+
+I know it is a little bit complicated, but everything is scripted to avoid confusion and errors.
+
+---
 
 ## IODA Observations
 
@@ -455,7 +598,7 @@ group: PreQC {
 ```
 
 > [!CAUTION]
-> In **IODA**, the observation error is represented by its **standard deviation** and has the same units as the **observation value**. Contrarily, in the legacy **native ROMS 4D-Var** file, the **observation error** is expressed as **variance** with squared units.
+> In **IODA**, the observation error is represented by its **standard deviation** and has the same units as the **observation value**. In contrast, in the legacy **native ROMS 4D-Var** file, the **observation error** is expressed as **variance** in squared units.
 ---
 
 The table below displays the names of **native ROMS 4D-Var** and **ROMS-JEDI** observations in input and output **IODA** files and their relationship to the **ROMS** control vector. In **ROMS-JEDI**, these variables are defined in **`obsop_name_map.yaml`**.
@@ -488,7 +631,7 @@ For regional applications, such as along the U.S. East Coast, **MDT** is compute
 
 ## Native to IODA Conversion
 
-Several **MATLAB** scripts in the [roms_matlab](https://github.com/myroms/roms_matlab/tree/main/ioda) repository process **IODA** files and convert a legacy, single native **ROMS 4D-Var** file into multiple **IODA** files. These scripts are well documented, so use the help command for any of the functions below for their arguments.
+Several **MATLAB** scripts in the [roms_matlab](https://github.com/myroms/roms_matlab/tree/main/ioda) repository process **IODA** files and convert a legacy, single native **ROMS 4D-Var** file into multiple **IODA** files. These scripts are well documented, so use the help command for any function below to see its arguments.
 
 - **`create_ioda_obs.m`:** It creates an **IODA** enhanced **NetCDF-4** file from provided observation data structure.
 
