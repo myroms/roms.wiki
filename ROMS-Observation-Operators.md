@@ -229,8 +229,9 @@ Then, the **`substitute`** Perl script is used to specify the **IODA** files to 
  $SUBSTITUTE $Inp4DVAR MyNobsFiles   ${NobsFiles}
  $SUBSTITUTE $Inp4DVAR roms_obs.nc   ${OBSname[@]}
 ```
+---
 
-Then, we can check the report when running **`submit_mixres_rbl4dvar.sh`** in **DRYRUN** mode (**`DRYRUN=1`**):
+We can check the report when running **`submit_mixres_rbl4dvar.sh`** in **DRYRUN** mode (**`DRYRUN=1`**):
 
 ``` d
 Running 4D-Var System:  Cycle = 1   Outer = 0   Phase = background
