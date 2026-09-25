@@ -21,6 +21,7 @@
 * [ROMS Observation Operators](ROMS-Observation-Operators)
   * [Introduction](ROMS-Observation-Operators#Introduction)
   * [IODA Observations](ROMS-Observation-Operators#IODA-Observations)
+  * [Native to IODA Conversion](ROMS-Observation-Operators#Native-to-IODA-Conversion)
 * [ROMS Parallel I/O](ROMS-Parallel-IO)
   * [Introduction](ROMS-Parallel-IO#introduction)
   * [PIO Library](ROMS-Parallel-IO#pio-library)
