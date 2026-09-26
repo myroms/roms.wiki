@@ -482,13 +482,13 @@ dimensions:
 	survey = 72 ;
 variables:
 	int Location(Location) ;
-		Location:suggested_chunck_dim = 512 ;
+		Location:suggested_chunk_dim = 512 ;
 		Location:_FillValue = -1 ;
 	int nvars(nvars) ;
-		nvars:suggested_chunck_dim = 100 ;
+		nvars:suggested_chunk_dim = 100 ;
 		nvars:_FillValue = -1 ;
 	int survey(survey) ;
-		survey:suggested_chunck_dim = 100 ;
+		survey:suggested_chunk_dim = 100 ;
 		survey:_FillValue = -1 ;
 
 // global attributes:
