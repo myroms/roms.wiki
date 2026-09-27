@@ -603,7 +603,7 @@ group: PreQC {
 > In **IODA**, the observation error is represented by its **standard deviation** and has the same units as the **observation value**. In contrast, in the legacy **native ROMS 4D-Var** file, the **observation error** is expressed as **variance** in squared units.
 ---
 
-The table below displays the names of **native ROMS 4D-Var** and **ROMS-JEDI** observations in input and output **IODA** files and their relationship to the **ROMS** control vector. In **ROMS-JEDI**, these variables are defined in **`obsop_name_map.yaml`**.
+The table below displays the names of **native ROMS 4D-Var** and **ROMS-JEDI** observations in input and output **IODA** files and their relationship to the **ROMS** control vector. Note that the **State ID** has a zero digit, as in **60** and **70**, indicating a surface value for a 3D variable. In **ROMS-JEDI**, these variables are defined in **`test/Utility/obsop_name_map.yaml`**.
 
 | Short Name  | State ID  | Standard Name                  | IODA Variable Name | 
 |-------------|:---------:|--------------------------------|--------------------|
@@ -615,7 +615,7 @@ The table below displays the names of **native ROMS 4D-Var** and **ROMS-JEDI** o
 | sss, SSS    | 7, 70     | sea_surface_salinity           | **seaSurfaceSalinity** |
 | socn, salt  | 7         | sea_water_salinity             | **salinity** |
 
-Integrating sea surface height (**SSH**) into ocean models is complex because it requires specialized processing operators. The **zeta** (**𝜁**) state variable in **ROMS** represents the free surface. This variable is a time-varying, physical boundary condition at the top of the numerical grid and is influenced by waves, tides, and currents. Conversely, **SSH** is an instantaneous measurement typically obtained from satellite altimeters. This measurement is relative to a reference ellipsoid and provides essential information about the Geoid, ocean dynamics, and seawater steric effects resulting from variations in temperature and salinity (density).
+Integrating sea surface height (**SSH**) into ocean models is complex because it requires specialized processing operators. The **zeta** (**𝜁**) state variable in **ROMS** represents the free surface. This variable is a time-varying, physical boundary condition at the top of the numerical grid and is influenced by waves, tides, and currents. It can be interpreted as the sea-level anomaly relative to an unspecified geopotential datum. Conversely, **SSH** is an instantaneous measurement typically obtained from satellite altimeters. This measurement is relative to a reference ellipsoid and provides essential information about the Geoid, ocean dynamics, and seawater steric effects resulting from variations in temperature and salinity (density).
 
 The Geoid is an undulating surface that represents the level the ocean would reach if it were influenced only by Earth's gravity and rotation, without effects from currents or winds. The **SSH** can also be calculated with respect to the Geoid, referred to as Absolute Dynamic Topography (**ADT**), as shown in the diagram below.
 
@@ -666,10 +666,7 @@ Several **MATLAB** scripts in the [roms_matlab](https://github.com/myroms/roms_m
 
 To convert from a legacy, single, *native 4D-Var** file into multiple **IODA** enhanced **NetCDF-4** files, follow these steps: 
 
-1. Use the Matlab script **`ioda_metadata`** to set up the **IODA** metadata structure, denoted as **M**. This
-  structure should contain information regarding the **NetCDF-4** names of the data assimilation control variables
-  (**ioda_vname**), the standard name (**standard_name**), DA cycle length (**cycle_length**, hours), the area-averaged parameter
-  (**radius**, in kilometers), and the time-averaged parameter (**time_window**, in hours). Initially, the averaging parameters are empty.
+1. Use the Matlab script **`ioda_metadata`** to set up the **IODA** metadata structure, denoted as **M**. This structure should contain information regarding the DA cycle length (**cycle_length**, hours), the area-averaged parameter (**radius**, in kilometers), the time-averaged parameter (**time_window**, half-value in hours), the **NetCDF-4** names of the data assimilation control variables (**ioda_vname**), and the standard name (**standard_name**). Initially, the averaging parameters are empty.
 
   ``` js
 >> M=ioda_metadata(72, true);                              % 72-hours (3-days) data assimilation cycle and reporting
@@ -766,7 +763,7 @@ IODA NetCDF-4 file Metadata Structure:
 *** Creating observations file:  usec3km_obs_uv_codar_20190827.nc4
 *** Writing  observations file:  usec3km_obs_uv_codar_20190827.nc4
 ```
-3. To create a specific **IODA** file with information about area-averaging and/or time-averaging for the respective **H(x)** averaging operators, use the function **`ioda_add_filer.m`**. Here, we specify the half-length averaging time in hours for each datum. Thus, we recommend that such an **IODA** file contain a single control variable. The time averaging will be truncated in observations located near the start or end of the data assimilation cycle.
+3. To create a specific **IODA** file with information about area-averaging and/or time-averaging for the respective **H(x)** averaging operators, use the function **`ioda_add_filer.m`**. Here, we specify the half-length averaging time in hours for each datum. Thus, we recommend that such an **IODA** file contain a single control variable. Time averaging will be truncated for observations near the start or end of the data assimilation cycle.
 
 ``` js
 >> M(strcmp({M.name}, 'SSH')).radius = 30;           % 30 km averaging radius
