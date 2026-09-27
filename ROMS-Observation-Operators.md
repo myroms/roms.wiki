@@ -19,7 +19,7 @@ The processing of the observations and the application of the **H(x)** operators
 
 - **`roms_hofx.F`:** Compute and store $\boldsymbol{\rm{H(X^{s}_{j})}}$ where superscript **s** indicates background (**s=b**) or analysis (**s=a**) state vector.  It also computes its transpose **H**<sup>**T**</sup> for adjoint kernel forcing. It has two **CLASS** objects, **`obs_filter`** and **`obs_hofx`**.  The commands to execute the **H(x)** operators are compact, using **`CALL hofx_run (ng, tile, model)`** and **`CALL hofx_finalize (ng, model)`**.  The **MPI** parallel exchanges occur once during the kernel's finalize phase because the **H(x)** vectors are needed only in the minimization algorithm after running **ROMS** numerical kernels (**NLM**, **TLM**, **ADM**). This substantially reduces **MPI** communications.
 
-- **`roms_vchange.F`:** It has the CLASS **`obs_VarCha`** to perform the appropriate nonlinear and linear variable changes for the **H(x)** operators. This capability was not available in legacy processing because all required variable changes were the identity operator.
+- **`roms_vchange.F`:** It has the **CLASS** object **`obs_VarCha`** to perform the appropriate nonlinear and linear variable changes for the **H(x)** operators. This capability was not available in legacy processing because all required variable changes were the identity operator.
 
 ---
 
