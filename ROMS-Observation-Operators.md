@@ -763,7 +763,7 @@ IODA NetCDF-4 file Metadata Structure:
 *** Creating observations file:  usec3km_obs_uv_codar_20190827.nc4
 *** Writing  observations file:  usec3km_obs_uv_codar_20190827.nc4
 ```
-3. To create a specific **IODA** file with information about area-averaging and/or time-averaging for the respective **H(x)** averaging operators, use the function **`ioda_add_filer.m`**. Here, we specify the half-length averaging time in hours for each datum. Thus, we recommend that such an **IODA** file contain a single control variable. Time averaging will be truncated for observations near the start or end of the data assimilation cycle.
+3. To create a specific **IODA** file with information about area-averaging and/or time-averaging for the respective **H(x)** averaging operators, use the function **`ioda_add_filter.m`**. Here, we specify the half-length averaging time in hours for each datum. Thus, we recommend that such an **IODA** file contain a single control variable. Time averaging will be truncated for observations near the start or end of the data assimilation cycle.
 
 ``` js
 >> M(strcmp({M.name}, 'SSH')).radius = 30;           % 30 km averaging radius
