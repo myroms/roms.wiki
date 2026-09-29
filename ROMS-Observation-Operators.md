@@ -26,114 +26,133 @@ The processing of the observations and the application of the **H(x)** operators
 The processing of all the observations is reported at the beginning of the data assimilation run, which facilitates checking if they are processed correctly:
 
 ``` d
-  ROMS_OBS         - Processing: ../Data/OBS/wc13_obs_adt_20040103.nc4
-                      Group: MetaData::dateTime                           Count = 1570
-                      Group: MetaData::latitude                           Count = 1570
-                      Group: MetaData::longitude                          Count = 1570
-                      Group: MetaData::provenance                         Count = 1570
-                      Group: MetaData::surveyIndex                        Count = 1
-                      Group: MetaData::surveyTime                         Count = 1
-                      Group: MetaData::x_grid                             Count = 1570
-                      Group: MetaData::y_grid                             Count = 1570
-                      Group: ObsError::absoluteDynamicTopography          Count = 1570   ID = 1
-                      Group: ObsValue::absoluteDynamicTopography          Count = 1570   ID = 1
+  ROMS_OBS         - Processing: ../Data/OBS/usec3km_obs_adt_20190827.nc4
+                      Group: MetaData::dateTime                           Count = 87710
+                      Group: MetaData::latitude                           Count = 87710
+                      Group: MetaData::longitude                          Count = 87710
+                      Group: MetaData::provenance                         Count = 87710
+                      Group: MetaData::surveyIndex                        Count = 649
+                      Group: MetaData::surveyTime                         Count = 649
+                      Group: MetaData::x_grid                             Count = 87710
+                      Group: MetaData::y_grid                             Count = 87710
+                      Group: ObsError::absoluteDynamicTopography          Count = 87710  ID = 1
+                      Group: ObsValue::absoluteDynamicTopography          Count = 87710  ID = 1
 
                     - absoluteDynamicTopography
-                      (ValMin = -2.34829E-01 ValMax =  2.36913E-01 ValAvg =  2.58845E-03 CheckSum = 30899)
-                      (ErrMin =  4.00000E-04 ErrMax =  3.44839E-03 ErrAvg =  4.12655E-04)
-                      DateTime Range:   2004-01-07 00:00:00.00 to 2004-01-07 00:00:00.00
-                      SurveyTime Range: 2004-01-07 00:00:00.00 to 2004-01-07 00:00:00.00
+                      (ValMin = -3.01195E+00 ValMax =  2.15674E+00 ValAvg =  3.73152E-01 CheckSum = 1775003)
+                      (ErrMin =  2.77778E+02 ErrMax =  2.77778E+02 ErrAvg =  2.77778E+02)
+                      DateTime Range:   2019-08-27 00:42:45.00 to 2019-08-29 23:58:19.00
+                      SurveyTime Range: 2019-08-27 00:42:45.00 to 2019-08-29 23:58:19.00
 
-  ROMS_OBS         - Processing: ../Data/OBS/wc13_obs_sst_20040103.nc4
-                      Group: MetaData::dateTime                           Count = 4952
-                      Group: MetaData::latitude                           Count = 4952
-                      Group: MetaData::longitude                          Count = 4952
-                      Group: MetaData::provenance                         Count = 4952
-                      Group: MetaData::surveyIndex                        Count = 4
-                      Group: MetaData::surveyTime                         Count = 4
-                      Group: MetaData::x_grid                             Count = 4952
-                      Group: MetaData::y_grid                             Count = 4952
-                      Group: ObsError::seaSurfaceTemperature              Count = 4952   ID = 6
-                      Group: ObsValue::seaSurfaceTemperature              Count = 4952   ID = 6
+  ROMS_OBS         - Processing: ../Data/OBS/usec3km_obs_sst_20190827.nc4
+                      Group: MetaData::dateTime                           Count = 174310
+                      Group: MetaData::latitude                           Count = 174310
+                      Group: MetaData::longitude                          Count = 174310
+                      Group: MetaData::provenance                         Count = 174310
+                      Group: MetaData::surveyIndex                        Count = 77
+                      Group: MetaData::surveyTime                         Count = 77
+                      Group: MetaData::x_grid                             Count = 174310
+                      Group: MetaData::y_grid                             Count = 174310
+                      Group: ObsError::seaSurfaceTemperature              Count = 174310 ID = 6
+                      Group: ObsValue::seaSurfaceTemperature              Count = 174310 ID = 6
 
                     - seaSurfaceTemperature
-                      (ValMin =  8.13244E+00 ValMax =  1.80489E+01 ValAvg =  1.33535E+01 CheckSum = 66975)
-                      (ErrMin =  1.60000E-01 ErrMax =  1.85281E+00 ErrAvg =  1.66331E-01)
-                      DateTime Range:   2004-01-03 12:00:00.00 to 2004-01-06 12:00:00.00
-                      SurveyTime Range: 2004-01-03 12:00:00.00 to 2004-01-06 12:00:00.00
+                      (ValMin =  7.90500E+00 ValMax =  3.08168E+01 ValAvg =  2.31506E+01 CheckSum = 2504327)
+                      (ErrMin =  5.10204E-01 ErrMax =  2.61102E+01 ErrAvg =  1.96736E+00)
+                      DateTime Range:   2019-08-27 01:06:45.00 to 2019-08-29 22:30:19.00
+                      SurveyTime Range: 2019-08-27 01:06:45.00 to 2019-08-29 22:30:19.00
 
-  ROMS_OBS         - Processing: ../Data/OBS/wc13_obs_temp_20040103.nc4
-                      Group: MetaData::dateTime                           Count = 168
-                      Group: MetaData::depth                              Count = 168
-                      Group: MetaData::latitude                           Count = 168
-                      Group: MetaData::longitude                          Count = 168
-                      Group: MetaData::provenance                         Count = 168
-                      Group: MetaData::surveyIndex                        Count = 10
-                      Group: MetaData::surveyTime                         Count = 10
-                      Group: MetaData::x_grid                             Count = 168
-                      Group: MetaData::y_grid                             Count = 168
-                      Group: MetaData::z_grid                             Count = 168
-                      Group: ObsError::waterTemperature                   Count = 168    ID = 6
-                      Group: ObsValue::waterTemperature                   Count = 168    ID = 6
+  ROMS_OBS         - Processing: ../Data/OBS/usec3km_obs_sss_20190827.nc4
+                      Group: MetaData::dateTime                           Count = 52
+                      Group: MetaData::latitude                           Count = 52
+                      Group: MetaData::longitude                          Count = 52
+                      Group: MetaData::provenance                         Count = 52
+                      Group: MetaData::surveyIndex                        Count = 50
+                      Group: MetaData::surveyTime                         Count = 50
+                      Group: MetaData::x_grid                             Count = 52
+                      Group: MetaData::y_grid                             Count = 52
+                      Group: ObsError::seaSurfaceSalinity                 Count = 52     ID = 7
+                      Group: ObsValue::seaSurfaceSalinity                 Count = 52     ID = 7
+
+                    - seaSurfaceSalinity
+                      (ValMin =  3.17402E+01 ValMax =  3.58166E+01 ValAvg =  3.30407E+01 CheckSum = 642)
+                      (ErrMin =  3.18633E+01 ErrMax =  5.07306E+01 ErrAvg =  4.64497E+01)
+                      DateTime Range:   2019-08-27 01:06:45.00 to 2019-08-29 22:30:19.00
+                      SurveyTime Range: 2019-08-27 01:06:45.00 to 2019-08-29 22:30:19.00
+
+  ROMS_OBS         - Processing: ../Data/OBS/usec3km_obs_temp_20190827.nc4
+                      Group: MetaData::dateTime                           Count = 12286
+                      Group: MetaData::depth                              Count = 12286
+                      Group: MetaData::latitude                           Count = 12286
+                      Group: MetaData::longitude                          Count = 12286
+                      Group: MetaData::provenance                         Count = 12286
+                      Group: MetaData::surveyIndex                        Count = 409
+                      Group: MetaData::surveyTime                         Count = 409
+                      Group: MetaData::x_grid                             Count = 12286
+                      Group: MetaData::y_grid                             Count = 12286
+                      Group: MetaData::z_grid                             Count = 12286
+                      Group: ObsError::waterTemperature                   Count = 12286  ID = 6
+                      Group: ObsValue::waterTemperature                   Count = 12286  ID = 6
 
                     - waterTemperature
-                      (ValMin =  1.83521E+00 ValMax =  1.49298E+01 ValAvg =  8.94560E+00 CheckSum = 2277)
-                      (ErrMin =  1.00000E-02 ErrMax =  2.22978E+00 ErrAvg =  6.36781E-02)
-                      DateTime Range:   2004-01-03 14:21:00.00 to 2004-01-06 21:00:00.00
-                      SurveyTime Range: 2004-01-03 14:21:00.00 to 2004-01-06 21:00:00.00
+                      (ValMin =  3.33530E+00 ValMax =  2.93459E+01 ValAvg =  1.30433E+01 CheckSum = 168795)
+                      (ErrMin =  6.88618E-02 ErrMax =  1.23457E+02 ErrAvg =  1.08630E+01)
+                      DateTime Range:   2019-08-27 00:00:00.00 to 2019-08-29 23:54:19.00
+                      SurveyTime Range: 2019-08-27 00:00:00.00 to 2019-08-29 23:54:19.00
 
-  ROMS_OBS         - Processing: ../Data/OBS/wc13_obs_salt_20040103.nc4
-                      Group: MetaData::dateTime                           Count = 125
-                      Group: MetaData::depth                              Count = 125
-                      Group: MetaData::latitude                           Count = 125
-                      Group: MetaData::longitude                          Count = 125
-                      Group: MetaData::provenance                         Count = 125
-                      Group: MetaData::surveyIndex                        Count = 8
-                      Group: MetaData::surveyTime                         Count = 8
-                      Group: MetaData::x_grid                             Count = 125
-                      Group: MetaData::y_grid                             Count = 125
-                      Group: MetaData::z_grid                             Count = 125
-                      Group: ObsError::salinity                           Count = 125    ID = 7
-                      Group: ObsValue::salinity                           Count = 125    ID = 7
+  ROMS_OBS         - Processing: ../Data/OBS/usec3km_obs_salt_20190827.nc4
+                      Group: MetaData::dateTime                           Count = 12197
+                      Group: MetaData::depth                              Count = 12197
+                      Group: MetaData::latitude                           Count = 12197
+                      Group: MetaData::longitude                          Count = 12197
+                      Group: MetaData::provenance                         Count = 12197
+                      Group: MetaData::surveyIndex                        Count = 406
+                      Group: MetaData::surveyTime                         Count = 406
+                      Group: MetaData::x_grid                             Count = 12197
+                      Group: MetaData::y_grid                             Count = 12197
+                      Group: MetaData::z_grid                             Count = 12197
+                      Group: ObsError::salinity                           Count = 12197  ID = 7
+                      Group: ObsValue::salinity                           Count = 12197  ID = 7
 
                     - salinity
-                      (ValMin =  3.25035E+01 ValMax =  3.46030E+01 ValAvg =  3.36774E+01 CheckSum = 1439)
-                      (ErrMin =  1.00000E-04 ErrMax =  5.04894E-02 ErrAvg =  2.68219E-03)
-                      DateTime Range:   2004-01-03 14:21:00.00 to 2004-01-06 21:00:00.00
-                      SurveyTime Range: 2004-01-03 14:21:00.00 to 2004-01-06 21:00:00.00
+                      (ValMin =  2.92491E+01 ValMax =  3.68814E+01 ValAvg =  3.36789E+01 CheckSum = 155723)
+                      (ErrMin =  1.77741E+00 ErrMax =  4.00000E+02 ErrAvg =  9.50594E+01)
+                      DateTime Range:   2019-08-27 00:00:00.00 to 2019-08-29 23:54:19.00
+                      SurveyTime Range: 2019-08-27 00:00:00.00 to 2019-08-29 23:54:19.00
 
-  ROMS_OBS         - Processing: ../Data/OBS/wc13_superobs_uv_codar_20040103.nc4
-                      Group: MetaData::dateTime                           Count = 41
-                      Group: MetaData::depth                              Count = 41
-                      Group: MetaData::latitude                           Count = 41
-                      Group: MetaData::longitude                          Count = 41
-                      Group: MetaData::provenance                         Count = 41
-                      Group: MetaData::surveyIndex                        Count = 1
-                      Group: MetaData::surveyTime                         Count = 1
-                      Group: MetaData::x_grid                             Count = 41
-                      Group: MetaData::y_grid                             Count = 41
-                      Group: MetaData::z_grid                             Count = 41
-                      Group: ObsError::waterSurfaceZonalVelocity          Count = 41     ID = 4
-                      Group: ObsError::waterSurfaceMeridionalVelocity     Count = 41     ID = 5
-                      Group: ObsValue::waterSurfaceZonalVelocity          Count = 41     ID = 4
-                      Group: ObsValue::waterSurfaceMeridionalVelocity     Count = 41     ID = 5
+  ROMS_OBS         - Processing: ../Data/OBS/usec3km_obs_uv_codar_20190827.nc4
+                      Group: MetaData::dateTime                           Count = 10332
+                      Group: MetaData::depth                              Count = 10332
+                      Group: MetaData::latitude                           Count = 10332
+                      Group: MetaData::longitude                          Count = 10332
+                      Group: MetaData::provenance                         Count = 10332
+                      Group: MetaData::surveyIndex                        Count = 72
+                      Group: MetaData::surveyTime                         Count = 72
+                      Group: MetaData::x_grid                             Count = 10332
+                      Group: MetaData::y_grid                             Count = 10332
+                      Group: MetaData::z_grid                             Count = 10332
+                      Group: ObsError::waterZonalVelocity                 Count = 10332  ID = 4
+                      Group: ObsError::waterMeridionalVelocity            Count = 10332  ID = 5
+                      Group: ObsValue::waterZonalVelocity                 Count = 10332  ID = 4
+                      Group: ObsValue::waterMeridionalVelocity            Count = 10332  ID = 5
 
-                    - waterSurfaceZonalVelocity
-                      (ValMin = -7.32642E-02 ValMax =  2.43878E-01 ValAvg =  7.06298E-02 CheckSum = 817)
-                      (ErrMin =  1.00000E-02 ErrMax =  1.00000E-02 ErrAvg =  1.00000E-02)
-                      DateTime Range:   2004-01-04 06:00:00.00 to 2004-01-04 06:00:00.00
-                      SurveyTime Range: 2004-01-04 06:00:00.00 to 2004-01-04 06:00:00.00
-                    - waterSurfaceMeridionalVelocity
-                      (ValMin = -4.72534E-02 ValMax =  5.17619E-01 ValAvg =  1.61960E-01 CheckSum = 785)
-                      (ErrMin =  1.00000E-02 ErrMax =  2.45496E-02 ErrAvg =  1.04671E-02)
-                      DateTime Range:   2004-01-04 06:00:00.00 to 2004-01-04 06:00:00.00
-                      SurveyTime Range: 2004-01-04 06:00:00.00 to 2004-01-04 06:00:00.00
+                    - waterZonalVelocity
+                      (ValMin = -4.73497E-01 ValMax =  1.07178E+00 ValAvg = -3.81463E-02 CheckSum = 203326)
+                      (ErrMin =  2.50000E+01 ErrMax =  2.50000E+03 ErrAvg =  3.67621E+02)
+                      DateTime Range:   2019-08-27 00:00:00.00 to 2019-08-29 22:54:19.00
+                      SurveyTime Range: 2019-08-27 00:00:00.00 to 2019-08-29 22:54:19.00
+                    - waterMeridionalVelocity
+                      (ValMin = -1.03206E+00 ValMax =  1.58777E+00 ValAvg = -6.93601E-02 CheckSum = 203532)
+                      (ErrMin =  2.50000E+01 ErrMax =  2.50000E+03 ErrAvg =  3.67621E+02)
+                      DateTime Range:   2019-08-27 00:00:00.00 to 2019-08-29 22:54:19.00
+                      SurveyTime Range: 2019-08-27 00:00:00.00 to 2019-08-29 22:54:19.00
 
-  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_obs_adt_20040103_hofx.nc4
-  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_obs_sst_20040103_hofx.nc4
-  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_obs_temp_20040103_hofx.nc4
-  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_obs_salt_20040103_hofx.nc4
-  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: wc13_superobs_uv_codar_20040103_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: usec3km_obs_adt_20190827_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: usec3km_obs_sst_20190827_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: usec3km_obs_sss_20190827_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: usec3km_obs_temp_20190827_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: usec3km_obs_salt_20190827_hofx.nc4
+  OBS_POOL         - NC4_CLONE: creating H(x) file,    Grid 01: usec3km_obs_uv_codar_20190827_hofx.nc4
 ```
 ---
 
@@ -144,12 +163,12 @@ Specify all **IODA** observation files in the input **`rbl4dvar.in`** script:
 
        NOBSFILES == 6
 
-         OBSname == ../../Data/OBS/usec3km_obs_adt_20190827.nc4     \
-                    ../../Data/OBS/usec3km_obs_sst_20190827.nc4     \
-                    ../../Data/OBS/usec3km_obs_sss_20190827.nc4     \
-                    ../../Data/OBS/usec3km_obs_temp_20190827.nc4    \
-                    ../../Data/OBS/usec3km_obs_salt_20190827.nc4    \
-                    ../../Data/OBS/usec3km_obs_uv_codar_20190827.nc4
+         OBSname == ../Data/OBS/usec3km_obs_adt_20190827.nc4     \
+                    ../Data/OBS/usec3km_obs_sst_20190827.nc4     \
+                    ../Data/OBS/usec3km_obs_sss_20190827.nc4     \
+                    ../Data/OBS/usec3km_obs_temp_20190827.nc4    \
+                    ../Data/OBS/usec3km_obs_salt_20190827.nc4    \
+                    ../Data/OBS/usec3km_obs_uv_codar_20190827.nc4
 ```
 ---
 
